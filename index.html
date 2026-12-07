@@ -9,6 +9,10 @@
   <title>链动小铺 AI 订阅比价</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" type="module"></script>
+  <!-- review-online:start -->
+  <link rel="stylesheet" href="./warranty-review.css">
+  <script src="./warranty-review.js" type="module"></script>
+  <!-- review-online:end -->
 </head>
 <body>
   <a class="skip-link" href="#quotes">跳到报价</a>
@@ -23,6 +27,19 @@
         <span class="checked-time" hidden><time id="checked-at"></time> 核验（北京时间）</span>
       </div>
     </header>
+    <!-- review-online:start -->
+    <details id="warranty-review" class="warranty-review">
+      <summary class="review-toggle">
+        <span class="review-heading">五家店的 Plus 质保对照</span>
+        <span class="review-glance" id="review-glance">查看报价与首登质保的区别</span>
+      </summary>
+      <div class="review-body">
+        <p id="review-progress" role="status">正在读取五家店的核对记录…</p>
+        <div id="review-content"></div>
+        <p class="review-source"><a href="./reviews/plus-warranty.json">查看公开核对数据（JSON）</a></p>
+      </div>
+    </details>
+    <!-- review-online:end -->
     <form id="filters" role="search" aria-label="筛选报价">
       <div class="plan-toolbar">
         <label class="brand-field"><span class="field-label">品牌</span>
