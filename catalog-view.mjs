@@ -114,22 +114,61 @@ export function hasChange(product, event) {
   return event === 'first_seen';
 }
 
+const currencySymbol = product => String(product.priceSymbol || '').normalize('NFKC').trim();
+const minimumQuantity = product => Number.isSafeInteger(product.minQuantity) && product.minQuantity > 0 ? product.minQuantity : null;
+
+export function quoteSpecLabel(product) {
+  const notes = [product.specLabel || '规格待核验'];
+  const minimum = minimumQuantity(product);
+  const currency = currencySymbol(product);
+  if (minimum > 1) notes.push(minimum + ' 件起购');
+  if (!currency) notes.push('币种待核');
+  else if (!['¥', '元', 'CNY'].includes(currency)) notes.push(currency);
+  return notes.join(' · ');
+}
+
+function compareQuotes(a, b, sort, observedTime) {
+  if (sort === 'recent') return (Date.parse(observedTime(b)) || 0) - (Date.parse(observedTime(a)) || 0) || stableRowOrder(a, b);
+  if (Number.isFinite(a.price) !== Number.isFinite(b.price)) return Number.isFinite(a.price) ? -1 : 1;
+  if (Number.isFinite(a.price) && a.price !== b.price) return sort === 'price_desc' ? b.price - a.price : a.price - b.price;
+  return stableRowOrder(a, b);
+}
+
+// Keep prices in different currencies in clearly labelled sections without conversion.
+export function rankedQuotes(products, sort, observedTime) {
+  const compare = (a, b) => compareQuotes(a, b, sort, observedTime);
+  if (sort === 'recent') return [{ label: '', products: [...products].sort(compare) }];
+  const currencies = new Map();
+  const unranked = [];
+  for (const product of products) {
+    const symbol = currencySymbol(product);
+    if (!symbol || !Number.isFinite(product.price)) {
+      unranked.push(product);
+      continue;
+    }
+    const currency = ['¥', '元', 'CNY'].includes(symbol) ? '人民币' : symbol;
+    if (!currencies.has(currency)) currencies.set(currency, []);
+    currencies.get(currency).push(product);
+  }
+  const sections = [...currencies.keys()]
+    .sort((a, b) => Number(b === '人民币') - Number(a === '人民币') || compareText(a, b))
+    .map(currency => ({ label: currencies.size > 1 ? currency + '报价' : '', products: currencies.get(currency).sort(compare) }));
+  if (unranked.length) sections.push({ label: '价格或币种待核', products: unranked.sort(stableRowOrder) });
+  return sections;
+}
+
 export function groupQuotes(products, sort, observedTime) {
   const groups = new Map();
   for (const p of products) {
-    const currency = String(p.priceSymbol || '').normalize('NFKC');
-    const minimum = Number.isSafeInteger(p.minQuantity) && p.minQuantity > 0 ? p.minQuantity : null;
+    const currency = currencySymbol(p);
+    const minimum = minimumQuantity(p);
     // Legacy records carry no structured specification. Keep them independent.
     const partial = p.specLabel || '规格待核验';
     const specKey = p.legacy ? [p.shopToken, p.goodsKey] : [partial, p.form || 'unknown'];
     const key = JSON.stringify([p.brand, p.plan, p.comparisonKey || null, specKey, currency, minimum]);
-    const notes = [partial];
-    if (minimum > 1) notes.push(minimum + ' 件起购');
-    if (!currency) notes.push('币种待核');
-    else if (!['¥', '元', 'CNY'].includes(currency)) notes.push(currency);
     if (!groups.has(key)) groups.set(key, {
       key, brand: p.brand, plan: p.plan, comparable: Boolean(p.comparisonKey),
-      label: notes.join(' · '), products: []
+      label: quoteSpecLabel(p), products: []
     });
     groups.get(key).products.push(p);
   }
@@ -138,12 +177,7 @@ export function groupQuotes(products, sort, observedTime) {
     Object.keys(plans).indexOf(a.plan) - Object.keys(plans).indexOf(b.plan) ||
     Number(b.comparable) - Number(a.comparable) || compareText(a.label, b.label) || compareText(a.key, b.key));
   for (const g of sorted) {
-    g.products.sort((a, b) => {
-      if (sort === 'recent') return (Date.parse(observedTime(b)) || 0) - (Date.parse(observedTime(a)) || 0) || stableRowOrder(a, b);
-      if (Number.isFinite(a.price) !== Number.isFinite(b.price)) return Number.isFinite(a.price) ? -1 : 1;
-      if (Number.isFinite(a.price) && a.price !== b.price) return sort === 'price_desc' ? b.price - a.price : a.price - b.price;
-      return stableRowOrder(a, b);
-    });
+    g.products.sort((a, b) => compareQuotes(a, b, sort, observedTime));
   }
   return sorted;
 }
