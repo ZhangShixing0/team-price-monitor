@@ -1,4 +1,4 @@
-import { brands, plans, normalizeProducts, availablePlans, groupQuotes, groupsOnPage, hasChange } from './catalog-view.mjs';
+import { brands, plans, normalizeProducts, availablePlans, groupQuotes, rankedQuotes, groupsOnPage, quoteSpecLabel, hasChange } from './catalog-view.mjs';
 
 const pageSize = 30;
 const freshFor = 2 * 60 * 60 * 1000;
@@ -9,7 +9,7 @@ const filters = byId('filters');
 const query = byId('query');
 const stock = byId('stock');
 const brand = byId('brand');
-const sort = byId('sort');
+const sortButtons = [...byId('quote-sort').querySelectorAll('button[data-sort]')];
 const change = byId('change');
 const advanced = byId('more-filters');
 const rows = byId('rows');
@@ -33,6 +33,7 @@ let updating = false;
 let loadError = '';
 let selectedPlan = '';
 let selectedRate = '';
+let selectedSort = 'price_asc';
 let planFilterKey = '';
 let explicitStock = false;
 
@@ -66,9 +67,11 @@ function restoreFilters() {
   selectedPlan = parameters.get('plan') || '';
   const rate = parameters.get('rate');
   selectedRate = selectedPlan === 'team' && Object.hasOwn(rateNames, rate) ? rate : '';
+  const sort = parameters.get('sort');
+  selectedSort = sortButtons.some(button => button.dataset.sort === sort) ? sort : 'price_asc';
   query.value = (parameters.get('q') || '').slice(0, 150);
   explicitStock = [...stock.options].some(option => option.value === parameters.get('stock'));
-  for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [sort, 'price_asc'], [change, '']]) {
+  for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [change, '']]) {
     const value = parameters.get(field.id);
     field.value = [...field.options].some(option => option.value === value) ? value : fallback;
   }
@@ -83,7 +86,7 @@ function filterUrl() {
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
     ['rate', selectedPlan === 'team' ? selectedRate : ''], ['stock', explicitStock ? stock.value : ''],
-    ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
+    ['sort', selectedSort === 'price_asc' ? '' : selectedSort], ['change', change.value]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
@@ -139,7 +142,7 @@ function setPlanOptions(available) {
   if (oldFocus !== null) buttons.find(b => b.dataset.plan === oldFocus)?.focus();
 }
 
-function quoteRow(product, group, now, openDetails) {
+function quoteRow(product, now, openDetails) {
   const item = el('li', 'quote');
   const thumbnail = el('span', 'thumb');
   thumbnail.setAttribute('aria-hidden', 'true');
@@ -179,8 +182,8 @@ function quoteRow(product, group, now, openDetails) {
   summary.append(el('span', 'details-trigger', '详情'));
   const facts = el('dl', 'quote-facts');
   const fact = (label, value) => facts.append(el('dt', null, label), el('dd', null, value));
-  fact('商品规格', group.label);
-  if (!group.comparable) fact('比价条件', '部分规格仍待核对，价格为原店标价');
+  fact('商品规格', quoteSpecLabel(product));
+  if (!product.comparisonKey) fact('比价条件', '部分规格仍待核对，价格为原店标价');
   const evidence = { title: '商品标题', description: '商品说明', category: '原店分类' }[product.brandEvidence];
   fact('所属套餐', brandText + ' ' + plans[product.plan] + (evidence ? '（依据' + evidence + '）' : ''));
   fact('核验时间', displayTime(observed) + '（北京时间）');
@@ -223,18 +226,22 @@ function quoteRow(product, group, now, openDetails) {
   return item;
 }
 
-function renderQuoteGroups(groups, now) {
+function renderQuoteGroups(groups, now, bySpec) {
   const result = document.createDocumentFragment();
   const openDetails = new Set([...rows.querySelectorAll('.quote-details[open]')].map(d => d.dataset.quoteId));
   let previous, list;
   for (const group of groups) {
-    const newPlan = previous?.brand !== group.brand || previous?.plan !== group.plan;
-    const planName = brands[group.brand] + ' ' + plans[group.plan];
-    if (newPlan || group.comparable || previous.comparable) {
+    const newPlan = bySpec && (previous?.brand !== group.brand || previous?.plan !== group.plan);
+    if (!bySpec || newPlan || group.comparable || previous?.comparable) {
       const section = el('div', 'quote-group');
       list = el('ul');
-      list.setAttribute('aria-label', planName + '报价');
-      if (group.comparable && group.total > 1) {
+      const planName = bySpec ? brands[group.brand] + ' ' + plans[group.plan] : '';
+      list.setAttribute('aria-label', bySpec ? planName + '报价' : group.label || '筛选后的报价');
+      if (!bySpec && group.label) {
+        const header = el('div', 'group-header');
+        header.append(el('h3', null, group.label));
+        section.append(header);
+      } else if (group.comparable && group.total > 1) {
         const header = el('div', 'group-header');
         const label = selectedPlan && brand.value ? group.label : planName + ' · ' + group.label;
         header.append(el('h3', null, label), el('span', null, '同规格 · ' + group.total + ' 条'));
@@ -247,9 +254,7 @@ function renderQuoteGroups(groups, now) {
       section.append(list);
       result.append(section);
     }
-    // Keep the original price order inside each spec group. Only the visual
-    // listing is continuous when the underlying offers cannot be compared.
-    list.append(...group.products.map(product => quoteRow(product, group, now, openDetails)));
+    list.append(...group.products.map(product => quoteRow(product, now, openDetails)));
     previous = group;
   }
   return result;
@@ -297,14 +302,17 @@ function render() {
     for (const button of teamRates.querySelectorAll('[data-rate]')) {
       const rate = button.dataset.rate;
       button.setAttribute('aria-pressed', String(rate === selectedRate));
-      button.querySelector('span').textContent = counts[rate];
+      button.querySelector('span').textContent = '（' + counts[rate] + ' 条报价）';
     }
   }
   const matches = selectedRate ? planMatches.filter(p => p.teamMultiplier === selectedRate) : planMatches;
-  const groups = groupQuotes(matches, sort.value, observation);
+  const bySpec = selectedSort === 'spec';
+  const groups = bySpec ? groupQuotes(matches, 'price_asc', observation) : rankedQuotes(matches, selectedSort, observation);
   const shops = new Set(matches.map(product => product.shopToken));
-  byId('results-title').textContent = selectedPlan ? plans[selectedPlan] + ' 报价' : '全部报价';
-  byId('result-count').textContent = matches.length + ' 件商品 · ' + shops.size + ' 家店铺';
+  const resultScope = [plans[selectedPlan], rateNames[selectedRate]].filter(Boolean).join(' · ');
+  byId('results-title').textContent = resultScope ? resultScope + ' 报价' : '全部报价';
+  byId('result-count').textContent = matches.length + ' 条报价 · ' + shops.size + ' 家店铺';
+  for (const button of sortButtons) button.setAttribute('aria-pressed', String(button.dataset.sort === selectedSort));
   const archived = current.manifest.source === 'archive';
   archiveStock.hidden = !archived;
   byId('stock-field').hidden = archived;
@@ -338,9 +346,10 @@ function render() {
   byId('coverage').textContent = '本轮采集范围 · ' + current.manifest.shopCount + ' 家店';
   pages = Math.max(1, Math.ceil(matches.length / pageSize));
   page = Math.min(page, pages);
-  rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now));
+  rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now, bySpec));
   if (change.value) empty.textContent = '符合当前筛选的报价里，没有已核实的「' + changeNames[change.value] + '」记录。';
   else if (stock.value === 'recent' && archived) empty.textContent = '这份归档只记录当时的库存。请选择「当时有货」或「全部历史报价」。';
+  else if (words.length) empty.textContent = '当前筛选范围内没有匹配的报价。可以更换商品名或店名，也可以放宽上方条件。';
   else if (selectedRate) empty.textContent = '当前条件下没有「' + rateNames[selectedRate] + '」报价。可切换倍率或放宽其他条件。';
   else empty.textContent = '没有符合当前筛选的报价。可切换库存范围或清除关键词。';
   empty.hidden = matches.length > 0;
@@ -420,7 +429,10 @@ for (const button of archiveStock.querySelectorAll('[data-stock]')) {
   });
 }
 query.addEventListener('input', () => applyFilters(true));
-for (const select of [stock, sort, change]) select.addEventListener('change', () => {
+for (const button of sortButtons) {
+  button.addEventListener('click', () => { selectedSort = button.dataset.sort; applyFilters(); });
+}
+for (const select of [stock, change]) select.addEventListener('change', () => {
   if (select === stock) explicitStock = true;
   applyFilters();
 });

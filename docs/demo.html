@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NaWt8LfDh90Oj1FhFNxiRYZdNd5goHmdF4ZIBoqkkNg=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-UP59H4SNudlrdrVekF1lgIs1nNxgJ3g4+dhQMrntxJ0='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c31Hy8dX0CEcrgcRGb3Y4eljFXhzzbvB47pGCR/MeU0=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-rPrDsls6d9M5fZZyEXNxSxqLO6I9QA9IX8GfbsiMQF0='; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <title>链动小铺 AI 订阅比价</title>
   <style>:root {
   color-scheme: light;
@@ -61,7 +61,7 @@ select, input { min-width: 0; max-width: 100%; min-height: 40px; background: whi
 select { padding-right: 7px; font-size: .87rem; }
 .brand-field select { background: #f0f6f2; color: var(--green-dark); font-size: .91rem; font-weight: 650; }
 .plans { display: flex; align-items: center; border: 0; border-left: 1px solid var(--rule); margin: 0; padding: 0 0 0 18px; min-width: 0; }
-.plans legend, .search .field-label, .sort-field .field-label {
+.plans legend {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 #plans { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -76,16 +76,16 @@ select { padding-right: 7px; font-size: .87rem; }
 .facet-options button { min-height: 36px; padding: 4px 10px; border-color: transparent; background: transparent; font-size: .85rem; }
 .facet-options button:hover { background: #f0f6f3; }
 .facet-options button[aria-pressed="true"] { border-color: #9cbfb2; background: #e6f2ec; color: var(--green-dark); font-weight: 650; }
-.facet-options button span { font-variant-numeric: tabular-nums; font-size: .8rem; }
+.facet-options button span { font-variant-numeric: tabular-nums; font-size: .8rem; font-weight: 400; white-space: nowrap; }
+.sort-options { column-gap: 6px; }
+.sort-options button { border-radius: 4px; }
+.sort-options button[aria-pressed="true"] { border-color: transparent; background: #eef5f1; box-shadow: inset 0 -2px var(--green); }
 .row-rate { color: var(--green-dark); }
-.search-toolbar { gap: 10px; }
-.search { flex: 1; position: relative; min-width: 0; }
-.search::before, .search::after { content: ''; position: absolute; pointer-events: none; color: #59756a; }
-.search::before { width: 10px; height: 10px; left: 14px; top: calc(50% - 8px); border: 1.8px solid currentColor; border-radius: 50%; }
-.search::after { width: 7px; height: 1.8px; left: 24px; top: calc(50% + 5px); background: currentColor; transform: rotate(47deg); }
-.search input { width: 100%; background: #f8faf8; font-size: 1rem; padding-left: 38px; }
+.search-toolbar { gap: 10px; padding-block: 12px; }
+.search { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; max-width: 38rem; }
+.search .field-label { flex: none; color: var(--muted); font-size: .83rem; font-weight: 600; }
+.search input { width: 100%; background: #f8faf8; font-size: 1rem; }
 input::placeholder { color: #62776e; }
-.sort-field select { min-height: 40px; }
 .more-filters { position: relative; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -105,7 +105,6 @@ summary::-webkit-details-marker { display: none; }
 }
 .filter-panel label { display: grid; gap: 5px; color: var(--muted); font-size: .83rem; }
 .filter-panel select { color: #1b322e; }
-.filter-help { color: var(--muted); font-size: .8rem; }
 #reset-advanced { min-height: 36px; color: var(--green); }
 
 .result-header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 28px 0 13px; }
@@ -167,15 +166,15 @@ footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: ri
   .plans { padding-left: 7px; }
   #plans { gap: 1px; }
   .plan-option { padding: 5px 8px; font-size: .85rem; min-height: 36px; border-radius: 6px; }
-  .search-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; padding: 9px 10px; gap: 5px; }
-  .search-toolbar:has(.more-filters[hidden]) { grid-template-columns: minmax(0,1fr) auto; }
+  .search-toolbar { padding: 9px 10px; align-items: end; gap: 6px; }
+  .search { display: grid; gap: 4px; }
   .catalog-facet { padding: 7px 10px; gap: 2px 8px; }
   .facet-options { gap: 2px; }
   .facet-options button { min-height: 38px; padding-inline: 6px; }
-  .search input { padding-left: 28px; padding-right: 2px; }
-  .search::before { left: 8px; }
-  .search::after { left: 18px; }
-  .sort-field select { padding-left: 3px; padding-right: 0; font-size: .76rem; }
+  #team-rates, #quote-sort { display: grid; }
+  #team-rates .facet-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #team-rates button { text-align: left; }
+  .sort-options button { font-size: .8rem; }
   .more-filters > summary { font-size: .8rem; padding: 4px 7px; }
   .result-header { margin: 17px 0 8px; gap: 2px 8px; }
   .result-heading { gap: 2px 7px; }
@@ -320,22 +319,61 @@ export function hasChange(product, event) {
   return event === 'first_seen';
 }
 
+const currencySymbol = product => String(product.priceSymbol || '').normalize('NFKC').trim();
+const minimumQuantity = product => Number.isSafeInteger(product.minQuantity) && product.minQuantity > 0 ? product.minQuantity : null;
+
+export function quoteSpecLabel(product) {
+  const notes = [product.specLabel || '规格待核验'];
+  const minimum = minimumQuantity(product);
+  const currency = currencySymbol(product);
+  if (minimum > 1) notes.push(minimum + ' 件起购');
+  if (!currency) notes.push('币种待核');
+  else if (!['¥', '元', 'CNY'].includes(currency)) notes.push(currency);
+  return notes.join(' · ');
+}
+
+function compareQuotes(a, b, sort, observedTime) {
+  if (sort === 'recent') return (Date.parse(observedTime(b)) || 0) - (Date.parse(observedTime(a)) || 0) || stableRowOrder(a, b);
+  if (Number.isFinite(a.price) !== Number.isFinite(b.price)) return Number.isFinite(a.price) ? -1 : 1;
+  if (Number.isFinite(a.price) && a.price !== b.price) return sort === 'price_desc' ? b.price - a.price : a.price - b.price;
+  return stableRowOrder(a, b);
+}
+
+// Keep prices in different currencies in clearly labelled sections without conversion.
+export function rankedQuotes(products, sort, observedTime) {
+  const compare = (a, b) => compareQuotes(a, b, sort, observedTime);
+  if (sort === 'recent') return [{ label: '', products: [...products].sort(compare) }];
+  const currencies = new Map();
+  const unranked = [];
+  for (const product of products) {
+    const symbol = currencySymbol(product);
+    if (!symbol || !Number.isFinite(product.price)) {
+      unranked.push(product);
+      continue;
+    }
+    const currency = ['¥', '元', 'CNY'].includes(symbol) ? '人民币' : symbol;
+    if (!currencies.has(currency)) currencies.set(currency, []);
+    currencies.get(currency).push(product);
+  }
+  const sections = [...currencies.keys()]
+    .sort((a, b) => Number(b === '人民币') - Number(a === '人民币') || compareText(a, b))
+    .map(currency => ({ label: currencies.size > 1 ? currency + '报价' : '', products: currencies.get(currency).sort(compare) }));
+  if (unranked.length) sections.push({ label: '价格或币种待核', products: unranked.sort(stableRowOrder) });
+  return sections;
+}
+
 export function groupQuotes(products, sort, observedTime) {
   const groups = new Map();
   for (const p of products) {
-    const currency = String(p.priceSymbol || '').normalize('NFKC');
-    const minimum = Number.isSafeInteger(p.minQuantity) && p.minQuantity > 0 ? p.minQuantity : null;
+    const currency = currencySymbol(p);
+    const minimum = minimumQuantity(p);
     // Legacy records carry no structured specification. Keep them independent.
     const partial = p.specLabel || '规格待核验';
     const specKey = p.legacy ? [p.shopToken, p.goodsKey] : [partial, p.form || 'unknown'];
     const key = JSON.stringify([p.brand, p.plan, p.comparisonKey || null, specKey, currency, minimum]);
-    const notes = [partial];
-    if (minimum > 1) notes.push(minimum + ' 件起购');
-    if (!currency) notes.push('币种待核');
-    else if (!['¥', '元', 'CNY'].includes(currency)) notes.push(currency);
     if (!groups.has(key)) groups.set(key, {
       key, brand: p.brand, plan: p.plan, comparable: Boolean(p.comparisonKey),
-      label: notes.join(' · '), products: []
+      label: quoteSpecLabel(p), products: []
     });
     groups.get(key).products.push(p);
   }
@@ -344,12 +382,7 @@ export function groupQuotes(products, sort, observedTime) {
     Object.keys(plans).indexOf(a.plan) - Object.keys(plans).indexOf(b.plan) ||
     Number(b.comparable) - Number(a.comparable) || compareText(a.label, b.label) || compareText(a.key, b.key));
   for (const g of sorted) {
-    g.products.sort((a, b) => {
-      if (sort === 'recent') return (Date.parse(observedTime(b)) || 0) - (Date.parse(observedTime(a)) || 0) || stableRowOrder(a, b);
-      if (Number.isFinite(a.price) !== Number.isFinite(b.price)) return Number.isFinite(a.price) ? -1 : 1;
-      if (Number.isFinite(a.price) && a.price !== b.price) return sort === 'price_desc' ? b.price - a.price : a.price - b.price;
-      return stableRowOrder(a, b);
-    });
+    g.products.sort((a, b) => compareQuotes(a, b, sort, observedTime));
   }
   return sorted;
 }
@@ -377,7 +410,7 @@ const filters = byId('filters');
 const query = byId('query');
 const stock = byId('stock');
 const brand = byId('brand');
-const sort = byId('sort');
+const sortButtons = [...byId('quote-sort').querySelectorAll('button[data-sort]')];
 const change = byId('change');
 const advanced = byId('more-filters');
 const rows = byId('rows');
@@ -401,6 +434,7 @@ let updating = false;
 let loadError = '';
 let selectedPlan = '';
 let selectedRate = '';
+let selectedSort = 'price_asc';
 let planFilterKey = '';
 let explicitStock = false;
 
@@ -434,9 +468,11 @@ function restoreFilters() {
   selectedPlan = parameters.get('plan') || '';
   const rate = parameters.get('rate');
   selectedRate = selectedPlan === 'team' && Object.hasOwn(rateNames, rate) ? rate : '';
+  const sort = parameters.get('sort');
+  selectedSort = sortButtons.some(button => button.dataset.sort === sort) ? sort : 'price_asc';
   query.value = (parameters.get('q') || '').slice(0, 150);
   explicitStock = [...stock.options].some(option => option.value === parameters.get('stock'));
-  for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [sort, 'price_asc'], [change, '']]) {
+  for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [change, '']]) {
     const value = parameters.get(field.id);
     field.value = [...field.options].some(option => option.value === value) ? value : fallback;
   }
@@ -451,7 +487,7 @@ function filterUrl() {
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
     ['rate', selectedPlan === 'team' ? selectedRate : ''], ['stock', explicitStock ? stock.value : ''],
-    ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
+    ['sort', selectedSort === 'price_asc' ? '' : selectedSort], ['change', change.value]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
@@ -507,7 +543,7 @@ function setPlanOptions(available) {
   if (oldFocus !== null) buttons.find(b => b.dataset.plan === oldFocus)?.focus();
 }
 
-function quoteRow(product, group, now, openDetails) {
+function quoteRow(product, now, openDetails) {
   const item = el('li', 'quote');
   const thumbnail = el('span', 'thumb');
   thumbnail.setAttribute('aria-hidden', 'true');
@@ -547,8 +583,8 @@ function quoteRow(product, group, now, openDetails) {
   summary.append(el('span', 'details-trigger', '详情'));
   const facts = el('dl', 'quote-facts');
   const fact = (label, value) => facts.append(el('dt', null, label), el('dd', null, value));
-  fact('商品规格', group.label);
-  if (!group.comparable) fact('比价条件', '部分规格仍待核对，价格为原店标价');
+  fact('商品规格', quoteSpecLabel(product));
+  if (!product.comparisonKey) fact('比价条件', '部分规格仍待核对，价格为原店标价');
   const evidence = { title: '商品标题', description: '商品说明', category: '原店分类' }[product.brandEvidence];
   fact('所属套餐', brandText + ' ' + plans[product.plan] + (evidence ? '（依据' + evidence + '）' : ''));
   fact('核验时间', displayTime(observed) + '（北京时间）');
@@ -591,18 +627,22 @@ function quoteRow(product, group, now, openDetails) {
   return item;
 }
 
-function renderQuoteGroups(groups, now) {
+function renderQuoteGroups(groups, now, bySpec) {
   const result = document.createDocumentFragment();
   const openDetails = new Set([...rows.querySelectorAll('.quote-details[open]')].map(d => d.dataset.quoteId));
   let previous, list;
   for (const group of groups) {
-    const newPlan = previous?.brand !== group.brand || previous?.plan !== group.plan;
-    const planName = brands[group.brand] + ' ' + plans[group.plan];
-    if (newPlan || group.comparable || previous.comparable) {
+    const newPlan = bySpec && (previous?.brand !== group.brand || previous?.plan !== group.plan);
+    if (!bySpec || newPlan || group.comparable || previous?.comparable) {
       const section = el('div', 'quote-group');
       list = el('ul');
-      list.setAttribute('aria-label', planName + '报价');
-      if (group.comparable && group.total > 1) {
+      const planName = bySpec ? brands[group.brand] + ' ' + plans[group.plan] : '';
+      list.setAttribute('aria-label', bySpec ? planName + '报价' : group.label || '筛选后的报价');
+      if (!bySpec && group.label) {
+        const header = el('div', 'group-header');
+        header.append(el('h3', null, group.label));
+        section.append(header);
+      } else if (group.comparable && group.total > 1) {
         const header = el('div', 'group-header');
         const label = selectedPlan && brand.value ? group.label : planName + ' · ' + group.label;
         header.append(el('h3', null, label), el('span', null, '同规格 · ' + group.total + ' 条'));
@@ -615,9 +655,7 @@ function renderQuoteGroups(groups, now) {
       section.append(list);
       result.append(section);
     }
-    // Keep the original price order inside each spec group. Only the visual
-    // listing is continuous when the underlying offers cannot be compared.
-    list.append(...group.products.map(product => quoteRow(product, group, now, openDetails)));
+    list.append(...group.products.map(product => quoteRow(product, now, openDetails)));
     previous = group;
   }
   return result;
@@ -665,14 +703,17 @@ function render() {
     for (const button of teamRates.querySelectorAll('[data-rate]')) {
       const rate = button.dataset.rate;
       button.setAttribute('aria-pressed', String(rate === selectedRate));
-      button.querySelector('span').textContent = counts[rate];
+      button.querySelector('span').textContent = '（' + counts[rate] + ' 条报价）';
     }
   }
   const matches = selectedRate ? planMatches.filter(p => p.teamMultiplier === selectedRate) : planMatches;
-  const groups = groupQuotes(matches, sort.value, observation);
+  const bySpec = selectedSort === 'spec';
+  const groups = bySpec ? groupQuotes(matches, 'price_asc', observation) : rankedQuotes(matches, selectedSort, observation);
   const shops = new Set(matches.map(product => product.shopToken));
-  byId('results-title').textContent = selectedPlan ? plans[selectedPlan] + ' 报价' : '全部报价';
-  byId('result-count').textContent = matches.length + ' 件商品 · ' + shops.size + ' 家店铺';
+  const resultScope = [plans[selectedPlan], rateNames[selectedRate]].filter(Boolean).join(' · ');
+  byId('results-title').textContent = resultScope ? resultScope + ' 报价' : '全部报价';
+  byId('result-count').textContent = matches.length + ' 条报价 · ' + shops.size + ' 家店铺';
+  for (const button of sortButtons) button.setAttribute('aria-pressed', String(button.dataset.sort === selectedSort));
   const archived = current.manifest.source === 'archive';
   archiveStock.hidden = !archived;
   byId('stock-field').hidden = archived;
@@ -706,9 +747,10 @@ function render() {
   byId('coverage').textContent = '本轮采集范围 · ' + current.manifest.shopCount + ' 家店';
   pages = Math.max(1, Math.ceil(matches.length / pageSize));
   page = Math.min(page, pages);
-  rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now));
+  rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now, bySpec));
   if (change.value) empty.textContent = '符合当前筛选的报价里，没有已核实的「' + changeNames[change.value] + '」记录。';
   else if (stock.value === 'recent' && archived) empty.textContent = '这份归档只记录当时的库存。请选择「当时有货」或「全部历史报价」。';
+  else if (words.length) empty.textContent = '当前筛选范围内没有匹配的报价。可以更换商品名或店名，也可以放宽上方条件。';
   else if (selectedRate) empty.textContent = '当前条件下没有「' + rateNames[selectedRate] + '」报价。可切换倍率或放宽其他条件。';
   else empty.textContent = '没有符合当前筛选的报价。可切换库存范围或清除关键词。';
   empty.hidden = matches.length > 0;
@@ -788,7 +830,10 @@ for (const button of archiveStock.querySelectorAll('[data-stock]')) {
   });
 }
 query.addEventListener('input', () => applyFilters(true));
-for (const select of [stock, sort, change]) select.addEventListener('change', () => {
+for (const button of sortButtons) {
+  button.addEventListener('click', () => { selectedSort = button.dataset.sort; applyFilters(); });
+}
+for (const select of [stock, change]) select.addEventListener('change', () => {
   if (select === stock) explicitStock = true;
   applyFilters();
 });
@@ -879,10 +924,10 @@ update().then(() => {
       <div id="team-rates" class="catalog-facet" role="group" aria-labelledby="rate-label" hidden>
         <span id="rate-label" class="facet-label">Team 倍率</span>
         <div class="facet-options">
-          <button type="button" data-rate="">全部 <span></span></button>
-          <button type="button" data-rate="1x">1× <span></span></button>
-          <button type="button" data-rate="non1x">非 1× <span></span></button>
-          <button type="button" data-rate="unclear">倍率待区分 <span></span></button>
+          <button type="button" data-rate="">全部<span></span></button>
+          <button type="button" data-rate="1x">1×<span></span></button>
+          <button type="button" data-rate="non1x">非 1×<span></span></button>
+          <button type="button" data-rate="unclear">倍率待区分<span></span></button>
         </div>
       </div>
       <div id="archive-stock" class="catalog-facet" role="group" aria-labelledby="archive-stock-label" hidden>
@@ -892,21 +937,22 @@ update().then(() => {
           <button type="button" data-stock="observed">当时有货</button>
         </div>
       </div>
+      <div id="quote-sort" class="catalog-facet" role="group" aria-labelledby="sort-label">
+        <span id="sort-label" class="facet-label">报价排序</span>
+        <div class="facet-options sort-options">
+          <button type="button" data-sort="price_asc" aria-pressed="true" aria-controls="quotes">价格从低到高</button>
+          <button type="button" data-sort="price_desc" aria-pressed="false" aria-controls="quotes">价格从高到低</button>
+          <button type="button" data-sort="recent" aria-pressed="false" aria-controls="quotes">最近核验</button>
+          <button type="button" data-sort="spec" aria-pressed="false" aria-controls="quotes">同规格比价</button>
+        </div>
+      </div>
       <div class="search-toolbar">
-        <label class="search"><span class="field-label">搜索</span>
-          <input type="search" id="query" placeholder="搜商品或店铺" maxlength="150" autocomplete="off">
-        </label>
-        <label class="sort-field"><span class="field-label">排序</span>
-          <select id="sort">
-            <option value="price_asc">组内低价优先</option>
-            <option value="price_desc">组内高价优先</option>
-            <option value="recent">最近核验优先</option>
-          </select>
+        <label class="search"><span class="field-label">在当前结果中搜索</span>
+          <input type="search" id="query" placeholder="输入商品名或店名" maxlength="150" autocomplete="off" aria-controls="quotes">
         </label>
         <details id="more-filters" class="more-filters">
           <summary>筛选<span id="filter-count" class="filter-count" hidden></span></summary>
           <div class="filter-panel">
-            <p class="filter-help">不同规格分别排序。商品详情里可以核对期限、起购量和核验时间。</p>
             <label id="stock-field">库存
               <select id="stock">
                 <option value="recent">近两小时核验有货</option>

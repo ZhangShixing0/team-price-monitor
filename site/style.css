@@ -52,7 +52,7 @@ select, input { min-width: 0; max-width: 100%; min-height: 40px; background: whi
 select { padding-right: 7px; font-size: .87rem; }
 .brand-field select { background: #f0f6f2; color: var(--green-dark); font-size: .91rem; font-weight: 650; }
 .plans { display: flex; align-items: center; border: 0; border-left: 1px solid var(--rule); margin: 0; padding: 0 0 0 18px; min-width: 0; }
-.plans legend, .search .field-label, .sort-field .field-label {
+.plans legend {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 #plans { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -67,16 +67,16 @@ select { padding-right: 7px; font-size: .87rem; }
 .facet-options button { min-height: 36px; padding: 4px 10px; border-color: transparent; background: transparent; font-size: .85rem; }
 .facet-options button:hover { background: #f0f6f3; }
 .facet-options button[aria-pressed="true"] { border-color: #9cbfb2; background: #e6f2ec; color: var(--green-dark); font-weight: 650; }
-.facet-options button span { font-variant-numeric: tabular-nums; font-size: .8rem; }
+.facet-options button span { font-variant-numeric: tabular-nums; font-size: .8rem; font-weight: 400; white-space: nowrap; }
+.sort-options { column-gap: 6px; }
+.sort-options button { border-radius: 4px; }
+.sort-options button[aria-pressed="true"] { border-color: transparent; background: #eef5f1; box-shadow: inset 0 -2px var(--green); }
 .row-rate { color: var(--green-dark); }
-.search-toolbar { gap: 10px; }
-.search { flex: 1; position: relative; min-width: 0; }
-.search::before, .search::after { content: ''; position: absolute; pointer-events: none; color: #59756a; }
-.search::before { width: 10px; height: 10px; left: 14px; top: calc(50% - 8px); border: 1.8px solid currentColor; border-radius: 50%; }
-.search::after { width: 7px; height: 1.8px; left: 24px; top: calc(50% + 5px); background: currentColor; transform: rotate(47deg); }
-.search input { width: 100%; background: #f8faf8; font-size: 1rem; padding-left: 38px; }
+.search-toolbar { gap: 10px; padding-block: 12px; }
+.search { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; max-width: 38rem; }
+.search .field-label { flex: none; color: var(--muted); font-size: .83rem; font-weight: 600; }
+.search input { width: 100%; background: #f8faf8; font-size: 1rem; }
 input::placeholder { color: #62776e; }
-.sort-field select { min-height: 40px; }
 .more-filters { position: relative; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -96,7 +96,6 @@ summary::-webkit-details-marker { display: none; }
 }
 .filter-panel label { display: grid; gap: 5px; color: var(--muted); font-size: .83rem; }
 .filter-panel select { color: #1b322e; }
-.filter-help { color: var(--muted); font-size: .8rem; }
 #reset-advanced { min-height: 36px; color: var(--green); }
 
 .result-header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 28px 0 13px; }
@@ -158,15 +157,15 @@ footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: ri
   .plans { padding-left: 7px; }
   #plans { gap: 1px; }
   .plan-option { padding: 5px 8px; font-size: .85rem; min-height: 36px; border-radius: 6px; }
-  .search-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; padding: 9px 10px; gap: 5px; }
-  .search-toolbar:has(.more-filters[hidden]) { grid-template-columns: minmax(0,1fr) auto; }
+  .search-toolbar { padding: 9px 10px; align-items: end; gap: 6px; }
+  .search { display: grid; gap: 4px; }
   .catalog-facet { padding: 7px 10px; gap: 2px 8px; }
   .facet-options { gap: 2px; }
   .facet-options button { min-height: 38px; padding-inline: 6px; }
-  .search input { padding-left: 28px; padding-right: 2px; }
-  .search::before { left: 8px; }
-  .search::after { left: 18px; }
-  .sort-field select { padding-left: 3px; padding-right: 0; font-size: .76rem; }
+  #team-rates, #quote-sort { display: grid; }
+  #team-rates .facet-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #team-rates button { text-align: left; }
+  .sort-options button { font-size: .8rem; }
   .more-filters > summary { font-size: .8rem; padding: 4px 7px; }
   .result-header { margin: 17px 0 8px; gap: 2px 8px; }
   .result-heading { gap: 2px 7px; }

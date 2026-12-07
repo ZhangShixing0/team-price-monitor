@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { normalizeProducts, teamMultiplier, availablePlans, groupQuotes, groupsOnPage, hasChange } from '../site/catalog-view.mjs';
+import { normalizeProducts, teamMultiplier, availablePlans, groupQuotes, rankedQuotes, groupsOnPage, quoteSpecLabel, hasChange } from '../site/catalog-view.mjs';
 
 test('五店质保核对沿用原商品，差价排除首登商品，受验证阻挡的本轮标价留空', async () => {
   const review = JSON.parse(await readFile(new URL('../site/reviews/plus-warranty.json', import.meta.url), 'utf8'));
@@ -140,4 +140,30 @@ test('跨页保留规格分组标题及整组数量', () => {
   const rows = [offer('a'), offer('b'), offer('c'), offer('pro', {plan: 'pro'})];
   const result = groupsOnPage(group(rows), 2, 2);
   assert.deepEqual(result.map(g => [g.plan, g.total, g.products.length]), [['plus', 3, 1], ['pro', 1, 1]]);
+});
+
+test('全局价格排序先排完筛选结果再分页，保留原规格、起购量和同价稳定次序', () => {
+  const rows = [offer('one', {price: 70, plan: 'team'}), offer('four', {price: 3}),
+    offer('b', {price: 8, minQuantity: 5}), offer('a', {price: 8, specLabel: '代充 · 年付'}),
+    offer('foreign', {price: 1, priceSymbol: '$'}), offer('unknown', {price: null}),
+    offer('no currency', {price: 2, priceSymbol: ''})];
+  const ordered = direction => rankedQuotes(rows, direction, p => p.observedAt);
+  assert.deepEqual(ordered('price_asc').map(s => s.label), ['人民币报价', '$报价', '价格或币种待核']);
+  for (const [sort, ids] of [['price_asc', ['four','a','b','one']], ['price_desc', ['one','a','b','four']]]) {
+    const groups = ordered(sort);
+    assert.deepEqual(groups[0].products.map(p => p.goodsKey), ids);
+    assert.deepEqual(groupsOnPage(groups, 1, 2)[0].products.map(p => p.goodsKey), ['a','b']);
+    assert.equal(groups[1].products[0].goodsKey, 'foreign');
+    assert.equal(groups[2].products.length, 2);
+  }
+  assert.match(quoteSpecLabel(rows[2]), /5 件起购/);
+  assert.equal(quoteSpecLabel(rows[3]), '代充 · 年付');
+  assert.equal(rankedQuotes([rows[0], rows[1]], 'price_asc')[0].label, '');
+});
+
+test('最近核验按整个筛选结果的时间排列，缺失时间置后', () => {
+  const rows = [offer('older', {observedAt:'2026-11-17Z'}), offer('missing', {plan:'team'}),
+    offer('newer', {plan:'team', observedAt:'2026-11-18Z'})];
+  const [result] = rankedQuotes(rows, 'recent', p => p.observedAt);
+  assert.deepEqual(result.products.map(p => p.goodsKey), ['newer', 'older', 'missing']);
 });

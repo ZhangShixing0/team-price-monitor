@@ -80,10 +80,10 @@
       <div id="team-rates" class="catalog-facet" role="group" aria-labelledby="rate-label" hidden>
         <span id="rate-label" class="facet-label">Team 倍率</span>
         <div class="facet-options">
-          <button type="button" data-rate="">全部 <span></span></button>
-          <button type="button" data-rate="1x">1× <span></span></button>
-          <button type="button" data-rate="non1x">非 1× <span></span></button>
-          <button type="button" data-rate="unclear">倍率待区分 <span></span></button>
+          <button type="button" data-rate="">全部<span></span></button>
+          <button type="button" data-rate="1x">1×<span></span></button>
+          <button type="button" data-rate="non1x">非 1×<span></span></button>
+          <button type="button" data-rate="unclear">倍率待区分<span></span></button>
         </div>
       </div>
       <div id="archive-stock" class="catalog-facet" role="group" aria-labelledby="archive-stock-label" hidden>
@@ -93,21 +93,22 @@
           <button type="button" data-stock="observed">当时有货</button>
         </div>
       </div>
+      <div id="quote-sort" class="catalog-facet" role="group" aria-labelledby="sort-label">
+        <span id="sort-label" class="facet-label">报价排序</span>
+        <div class="facet-options sort-options">
+          <button type="button" data-sort="price_asc" aria-pressed="true" aria-controls="quotes">价格从低到高</button>
+          <button type="button" data-sort="price_desc" aria-pressed="false" aria-controls="quotes">价格从高到低</button>
+          <button type="button" data-sort="recent" aria-pressed="false" aria-controls="quotes">最近核验</button>
+          <button type="button" data-sort="spec" aria-pressed="false" aria-controls="quotes">同规格比价</button>
+        </div>
+      </div>
       <div class="search-toolbar">
-        <label class="search"><span class="field-label">搜索</span>
-          <input type="search" id="query" placeholder="搜商品或店铺" maxlength="150" autocomplete="off">
-        </label>
-        <label class="sort-field"><span class="field-label">排序</span>
-          <select id="sort">
-            <option value="price_asc">组内低价优先</option>
-            <option value="price_desc">组内高价优先</option>
-            <option value="recent">最近核验优先</option>
-          </select>
+        <label class="search"><span class="field-label">在当前结果中搜索</span>
+          <input type="search" id="query" placeholder="输入商品名或店名" maxlength="150" autocomplete="off" aria-controls="quotes">
         </label>
         <details id="more-filters" class="more-filters">
           <summary>筛选<span id="filter-count" class="filter-count" hidden></span></summary>
           <div class="filter-panel">
-            <p class="filter-help">不同规格分别排序。商品详情里可以核对期限、起购量和核验时间。</p>
             <label id="stock-field">库存
               <select id="stock">
                 <option value="recent">近两小时核验有货</option>
