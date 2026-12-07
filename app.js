@@ -13,6 +13,12 @@ const sort = byId('sort');
 const change = byId('change');
 const advanced = byId('more-filters');
 const rows = byId('rows');
+const teamRates = byId('team-rates');
+const archiveStock = byId('archive-stock');
+const rateNames = { '1x': '1×', non1x: '非 1×', unclear: '倍率待区分' };
+const archiveDate = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'long', timeZone: 'Asia/Shanghai',
+});
 const changeNames = { restocked: '本轮补货', price_drop: '同规格降价', first_seen: '首次发现' };
 const shopHosts = new Set(['wzyp.cn', 'ldxp.cn', 'www.ldxp.cn', 'pay.ldxp.cn']);
 const imageHosts = new Set(['qn.ldxp.cn', 'www.ldxp.cn', 'wzyp.cn']);
@@ -26,6 +32,7 @@ let pages = 1;
 let updating = false;
 let loadError = '';
 let selectedPlan = '';
+let selectedRate = '';
 let planFilterKey = '';
 let explicitStock = false;
 
@@ -57,6 +64,8 @@ function defaultStock(manifest) {
 function restoreFilters() {
   const parameters = new URLSearchParams(location.search);
   selectedPlan = parameters.get('plan') || '';
+  const rate = parameters.get('rate');
+  selectedRate = selectedPlan === 'team' && Object.hasOwn(rateNames, rate) ? rate : '';
   query.value = (parameters.get('q') || '').slice(0, 150);
   explicitStock = [...stock.options].some(option => option.value === parameters.get('stock'));
   for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [sort, 'price_asc'], [change, '']]) {
@@ -73,7 +82,8 @@ function filterUrl() {
   if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
-    ['stock', explicitStock ? stock.value : ''], ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
+    ['rate', selectedPlan === 'team' ? selectedRate : ''], ['stock', explicitStock ? stock.value : ''],
+    ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
@@ -131,18 +141,17 @@ function setPlanOptions(available) {
 
 function quoteRow(product, group, now, openDetails) {
   const item = el('li', 'quote');
+  const thumbnail = el('span', 'thumb');
+  thumbnail.setAttribute('aria-hidden', 'true');
+  item.append(thumbnail);
   const imageUrl = safeUrl(product.imageUrl, imageHosts);
   if (imageUrl) {
-    const img = el('img', 'thumb');
+    const img = el('img');
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => {
-      img.remove();
-      item.classList.remove('with-thumb');
-    }, { once: true });
-    item.classList.add('with-thumb');
-    item.append(img);
+    img.addEventListener('error', () => img.remove(), { once: true });
+    thumbnail.append(img);
     img.src = imageUrl;
   }
   const body = el('div', 'quote-body');
@@ -165,6 +174,7 @@ function quoteRow(product, group, now, openDetails) {
   details.open = openDetails.has(details.dataset.quoteId);
   const summary = el('summary', 'quote-summary meta');
   summary.append(el('span', 'shop-name', product.shopName || product.shopToken));
+  if (product.plan === 'team') summary.append(el('span', 'row-rate', rateNames[product.teamMultiplier]));
   if (product.minQuantity > 1) summary.append(el('span', 'minimum', product.minQuantity + ' 件起购'));
   summary.append(el('span', 'details-trigger', '详情'));
   const facts = el('dl', 'quote-facts');
@@ -278,20 +288,46 @@ function render() {
   });
   const brandMatches = pool.filter(p => !brand.value || p.brand === brand.value);
   setPlanOptions(availablePlans(current.products, brand.value, current.manifest.schemaVersion));
-  const matches = brandMatches.filter(p => !selectedPlan || p.plan === selectedPlan);
+  const planMatches = brandMatches.filter(p => !selectedPlan || p.plan === selectedPlan);
+  teamRates.hidden = selectedPlan !== 'team';
+  if (teamRates.hidden) selectedRate = '';
+  else {
+    const counts = { '': planMatches.length, '1x': 0, non1x: 0, unclear: 0 };
+    for (const product of planMatches) counts[product.teamMultiplier]++;
+    for (const button of teamRates.querySelectorAll('[data-rate]')) {
+      const rate = button.dataset.rate;
+      button.setAttribute('aria-pressed', String(rate === selectedRate));
+      button.querySelector('span').textContent = counts[rate];
+    }
+  }
+  const matches = selectedRate ? planMatches.filter(p => p.teamMultiplier === selectedRate) : planMatches;
   const groups = groupQuotes(matches, sort.value, observation);
   const shops = new Set(matches.map(product => product.shopToken));
   byId('results-title').textContent = selectedPlan ? plans[selectedPlan] + ' 报价' : '全部报价';
   byId('result-count').textContent = matches.length + ' 件商品 · ' + shops.size + ' 家店铺';
-  const advancedCount = Number(stock.value !== defaultStock(current.manifest)) + Number(Boolean(change.value));
+  const archived = current.manifest.source === 'archive';
+  archiveStock.hidden = !archived;
+  byId('stock-field').hidden = archived;
+  advanced.hidden = archived && !current.hasChanges && !change.value;
+  if (archived) {
+    const date = byId('archive-date');
+    date.dateTime = current.manifest.checkedAt;
+    date.textContent = archiveDate.format(new Date(current.manifest.checkedAt));
+    for (const button of archiveStock.querySelectorAll('[data-stock]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.stock === stock.value));
+    }
+  }
+  const advancedCount = Number(!archived && stock.value !== defaultStock(current.manifest)) + Number(Boolean(change.value));
   const badge = byId('filter-count');
   badge.hidden = advancedCount === 0;
   badge.textContent = advancedCount ? String(advancedCount) : '';
   advanced.querySelector('summary').setAttribute('aria-label',
-    advancedCount ? '筛选，已设置 ' + advancedCount + ' 项' : '筛选库存和本轮变化');
-  byId('reset-advanced').hidden = advancedCount === 0;
+    advancedCount ? '筛选，已设置 ' + advancedCount + ' 项' : archived ? '筛选本轮变化' : '筛选库存和本轮变化');
+  const reset = byId('reset-advanced');
+  reset.hidden = advancedCount === 0;
+  reset.textContent = archived ? '清除本轮变化筛选' : '重置这两项';
   const other = byId('other-team');
-  const pending = brand.value === 'chatgpt' && selectedPlan === 'team' ? pool.filter(p => p.brand === 'unknown' && p.plan === 'team').length : 0;
+  const pending = brand.value === 'chatgpt' && selectedPlan === 'team' ? pool.filter(p => p.brand === 'unknown' && p.plan === 'team' && (!selectedRate || p.teamMultiplier === selectedRate)).length : 0;
   other.hidden = pending === 0;
   if (pending) other.textContent = '另有 ' + pending + ' 条 Team 品牌待核 →';
   const checked = byId('checked-at');
@@ -304,7 +340,8 @@ function render() {
   page = Math.min(page, pages);
   rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now));
   if (change.value) empty.textContent = '符合当前筛选的报价里，没有已核实的「' + changeNames[change.value] + '」记录。';
-  else if (stock.value === 'recent' && current.manifest.source === 'archive') empty.textContent = '这份归档只记录当时的库存。可选择「核验时有货」查看当时可买的商品。';
+  else if (stock.value === 'recent' && archived) empty.textContent = '这份归档只记录当时的库存。请选择「当时有货」或「全部历史报价」。';
+  else if (selectedRate) empty.textContent = '当前条件下没有「' + rateNames[selectedRate] + '」报价。可切换倍率或放宽其他条件。';
   else empty.textContent = '没有符合当前筛选的报价。可切换库存范围或清除关键词。';
   empty.hidden = matches.length > 0;
   byId('pages').hidden = pages <= 1;
@@ -346,7 +383,9 @@ async function update() {
     }
     if (!explicitStock && (!current || current.manifest.source !== manifest.source)) stock.value = defaultStock(manifest);
     if (manifest.source === 'demo') stock.options[0].textContent = '示例有货';
-    current = { manifest, products };
+    const hasChanges = current?.products === products ? current.hasChanges :
+      products.some(p => Object.keys(changeNames).some(event => hasChange(p, event)));
+    current = { manifest, products, hasChanges };
     loadError = '';
   } catch {
     loadError = current ? '最新报价文件暂时无法读取，仍显示上次成功取得的版本。' : '报价文件尚未发布或暂时无法读取。';
@@ -360,6 +399,7 @@ function applyFilters(replace = false) {
   if (!current) return;
   const available = availablePlans(current.products, brand.value, current.manifest.schemaVersion);
   if (!available.includes(selectedPlan)) selectedPlan = '';
+  if (selectedPlan !== 'team') selectedRate = '';
   if (!embeddedDemo) {
     const url = filterUrl();
     if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', url);
@@ -369,6 +409,16 @@ function applyFilters(replace = false) {
   render();
 }
 filters.addEventListener('submit', event => { event.preventDefault(); applyFilters(); });
+for (const button of teamRates.querySelectorAll('[data-rate]')) {
+  button.addEventListener('click', () => { selectedRate = button.dataset.rate; applyFilters(); });
+}
+for (const button of archiveStock.querySelectorAll('[data-stock]')) {
+  button.addEventListener('click', () => {
+    explicitStock = true;
+    stock.value = button.dataset.stock;
+    applyFilters();
+  });
+}
 query.addEventListener('input', () => applyFilters(true));
 for (const select of [stock, sort, change]) select.addEventListener('change', () => {
   if (select === stock) explicitStock = true;
@@ -376,8 +426,10 @@ for (const select of [stock, sort, change]) select.addEventListener('change', ()
 });
 brand.addEventListener('change', () => { selectedPlan = ''; applyFilters(); });
 byId('reset-advanced').addEventListener('click', () => {
-  explicitStock = false;
-  stock.value = defaultStock(current?.manifest);
+  if (current?.manifest.source !== 'archive') {
+    explicitStock = false;
+    stock.value = defaultStock(current?.manifest);
+  }
   change.value = '';
   applyFilters();
   advanced.open = false;

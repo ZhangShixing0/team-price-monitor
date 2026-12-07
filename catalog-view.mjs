@@ -34,6 +34,32 @@ export function titleDuration(title) {
   return { duration: selected ? { value: selected.value, unit: selected.unit, text: selected.text, source: 'title' } : null, claims: result, ambiguous };
 }
 
+export function teamMultiplier(product) {
+  if (typeof product?.title !== 'string') return 'unclear';
+  const title = product.title.normalize('NFKC').toLowerCase();
+  // A parent account may contain seats of different types under one price.
+  const mixedSeats = /(?:高级|[\dx×倍]+\s*席位)\s*[+和与及、/]\s*\d*\s*个?\s*(?:标准|普通)|(?:标准|普通)(?:席位)?\s*[+和与及、/]\s*\d*\s*个?\s*(?:高级|\d+\s*[x×倍])/u;
+  if (mixedSeats.test(title) || /多规格|多种规格|混发|二选一|任选/u.test(title)) return 'unclear';
+
+  const claims = new Set();
+  const excluded = new Set();
+  // Allow adjacent plan names ("team5x", "10xteam") but skip model numbers and dimensions.
+  const pattern = /(?<![\da-z.])(?:team\s*)?(\d+(?:\.\d+)?)\s*(?:[x×](?![\da-z])|[x×](?=team)|倍)|(?<![a-z])team\s*[x×]\s*(\d+(?:\.\d+)?)(?![\da-z.])/gu;
+  for (const match of title.matchAll(pattern)) {
+    const value = Number(match[1] || match[2]);
+    if (value <= 0 || !Number.isFinite(value)) continue;
+    const before = title.slice(0, match.index).trimEnd();
+    if (/(?:原为|原是|原来是|原|对比|相比|不保证|不保障|不保|未注明|未标明)(?:是|有|为)?$/u.test(before)) continue;
+    if (/(?:不是|并非|非|没有|无|不含|不属于|不提供|不支持|not|non[- ]?)$/u.test(before)) excluded.add(value);
+    else claims.add(value);
+  }
+  if (claims.size > 1) return 'unclear';
+  const [value] = claims;
+  if (value === undefined) return excluded.has(1) ? 'non1x' : 'unclear';
+  if (excluded.has(value)) return 'unclear';
+  return value === 1 ? '1x' : 'non1x';
+}
+
 export function normalizeProducts(products, version) {
   const unique = new Map();
   for (const product of products) {
@@ -45,6 +71,7 @@ export function normalizeProducts(products, version) {
     const corrected = specLabel !== storedLabel;
     unique.set(JSON.stringify([product.shopToken, product.goodsKey]), {
       ...product, brand, plan, legacy: version === 1,
+      ...(plan === 'team' ? { teamMultiplier: teamMultiplier(product) } : {}),
       comparisonKey: version === 2 && !corrected && typeof product.comparisonKey === 'string' ? product.comparisonKey || null : null,
       ...(corrected && Array.isArray(product.changes) ? { changes: product.changes.filter(change => change !== 'price_drop') } : {}),
       specLabel
