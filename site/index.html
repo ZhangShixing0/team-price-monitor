@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https://qn.ldxp.cn https://www.ldxp.cn https://wzyp.cn; base-uri 'none'; form-action 'none'">
   <title>链动小铺 AI 订阅比价</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./catalog-status.js" defer></script>
   <script src="./app.js" type="module"></script>
   <!-- review-online:start -->
   <link rel="stylesheet" href="./warranty-review.css">
@@ -135,6 +136,7 @@
         <div class="result-heading">
           <h2 id="results-title">全部报价</h2>
           <p id="result-count" aria-live="polite">正在读取报价…</p>
+          <a id="catalog-retry" href="" hidden>重新加载报价</a>
         </div>
         <button id="other-team" type="button" hidden></button>
         <div class="quote-actions">

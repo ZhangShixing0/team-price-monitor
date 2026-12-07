@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c31Hy8dX0CEcrgcRGb3Y4eljFXhzzbvB47pGCR/MeU0=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-rPrDsls6d9M5fZZyEXNxSxqLO6I9QA9IX8GfbsiMQF0='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MIJWHt2qyn6yxZGufDCtkO6Mv+oaRW/l8y+2USwzvng=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-rPrDsls6d9M5fZZyEXNxSxqLO6I9QA9IX8GfbsiMQF0='; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <title>链动小铺 AI 订阅比价</title>
   <style>:root {
   color-scheme: light;
@@ -203,7 +203,33 @@ footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: ri
 }
 </style>
   <script id="demo-data" type="application/json">{"manifest":{"source":"demo","schemaVersion":2,"checkedAt":"2020-01-01T00:00:00.000Z","snapshot":"snapshots/1aad4f2d13bc35d9c0c83f80f6706387f0c8b004cb0383af882f7b07f2ed3921.json","sha256":"1aad4f2d13bc35d9c0c83f80f6706387f0c8b004cb0383af882f7b07f2ed3921","shopCount":3,"productCount":8},"snapshot":{"schemaVersion":2,"checkedAt":"2020-01-01T00:00:00.000Z","products":[{"shopToken":"demo-甲","shopName":"示例店甲","goodsKey":"sample-1","brand":"chatgpt","plan":"plus","title":"ChatGPT Plus 个人订阅 · 1 个月","specLabel":"个人订阅 · 1 个月","comparisonKey":"plus-month","form":"subscription","price":90,"priceSymbol":"¥","minQuantity":1,"stockCount":4,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-乙","shopName":"示例店乙","goodsKey":"sample-2","brand":"chatgpt","plan":"plus","title":"ChatGPT Plus 个人订阅 · 1 个月","specLabel":"个人订阅 · 1 个月","comparisonKey":"plus-month","form":"subscription","price":76,"priceSymbol":"¥","minQuantity":1,"stockCount":2,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-乙","shopName":"示例店乙","goodsKey":"sample-3","brand":"chatgpt","plan":"plus","title":"ChatGPT Plus 个人订阅 · 1 年","specLabel":"个人订阅 · 1 年","comparisonKey":"plus-year","form":"subscription","price":800,"priceSymbol":"¥","minQuantity":1,"stockCount":1,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-甲","shopName":"示例店甲","goodsKey":"sample-4","brand":"chatgpt","plan":"pro","title":"ChatGPT Pro 个人订阅 · 1 个月 · 5×","specLabel":"个人订阅 · 1 个月 · 5×","comparisonKey":"pro-5x","form":"subscription","price":240,"priceSymbol":"¥","minQuantity":1,"stockCount":3,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-丙","shopName":"示例店丙","goodsKey":"sample-5","brand":"chatgpt","plan":"pro","title":"ChatGPT Pro 个人订阅 · 1 个月 · 20×","specLabel":"个人订阅 · 1 个月 · 20×","comparisonKey":"pro-20x","form":"subscription","price":600,"priceSymbol":"¥","minQuantity":1,"stockCount":2,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-甲","shopName":"示例店甲","goodsKey":"sample-6","brand":"chatgpt","plan":"team","title":"ChatGPT Team 席位 · 1 个月 · 5×","specLabel":"席位 · 1 个月 · 5×","comparisonKey":"team-seat-5x","form":"seat","price":45,"priceSymbol":"¥","minQuantity":1,"stockCount":1,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-丙","shopName":"示例店丙","goodsKey":"sample-7","brand":"chatgpt","plan":"team","title":"ChatGPT Team 席位 · 1 个月 · 5×","specLabel":"席位 · 1 个月 · 5×","comparisonKey":"team-seat-5x","form":"seat","price":35,"priceSymbol":"¥","minQuantity":1,"stockCount":2,"inStock":true,"observedAt":"2020-01-01T00:00:00.000Z"},{"shopToken":"demo-乙","shopName":"示例店乙","goodsKey":"sample-8","brand":"chatgpt","plan":"team","title":"ChatGPT Team 席位 · 期限待核","specLabel":"席位 · 期限待核","comparisonKey":null,"form":"seat","price":12,"priceSymbol":"¥","minQuantity":1,"stockCount":0,"inStock":false,"observedAt":"2020-01-01T00:00:00.000Z"}]}}</script>
-  <script type="module">export const brands = { chatgpt: 'ChatGPT', codex: 'Codex', unknown: '品牌待核验' };
+  <script type="module">// The recovery link must work even when the catalog module fails to start.
+(() => {
+  const quotes = document.getElementById('quotes');
+  const retry = document.getElementById('catalog-retry');
+
+  function offerRetry() {
+    const target = new URL(location.href);
+    target.searchParams.set('reload', Date.now().toString(36));
+    retry.href = target.href;
+    retry.hidden = false;
+    if (!quotes.dataset.loadState) {
+      document.getElementById('result-count').textContent = '报价暂未载入';
+    }
+  }
+
+  const timeout = setTimeout(offerRetry, 10000);
+  function updateStatus() {
+    if (!quotes.dataset.loadState) return;
+    clearTimeout(timeout);
+    if (quotes.dataset.loadState === 'error') offerRetry();
+    else retry.hidden = true;
+  }
+  quotes.addEventListener('catalog-status', updateStatus);
+  updateStatus();
+})();
+
+export const brands = { chatgpt: 'ChatGPT', codex: 'Codex', unknown: '品牌待核验' };
 export const plans = { plus: 'Plus', pro: 'Pro', team: 'Team' };
 const compareText = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' }).compare;
 
@@ -483,6 +509,7 @@ function restoreFilters() {
 
 function filterUrl() {
   const url = new URL(location.href);
+  url.searchParams.delete('reload');
   if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
@@ -802,6 +829,12 @@ async function update() {
   } finally {
     updating = false;
     render();
+    const quotes = byId('quotes');
+    const state = current ? 'ready' : 'error';
+    if (quotes.dataset.loadState !== state) {
+      quotes.dataset.loadState = state;
+      quotes.dispatchEvent(new Event('catalog-status'));
+    }
   }
 }
 
@@ -979,6 +1012,7 @@ update().then(() => {
         <div class="result-heading">
           <h2 id="results-title">全部报价</h2>
           <p id="result-count" aria-live="polite">正在读取报价…</p>
+          <a id="catalog-retry" href="" hidden>重新加载报价</a>
         </div>
         <button id="other-team" type="button" hidden></button>
         <div class="quote-actions">

@@ -82,6 +82,7 @@ function restoreFilters() {
 
 function filterUrl() {
   const url = new URL(location.href);
+  url.searchParams.delete('reload');
   if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
@@ -401,6 +402,12 @@ async function update() {
   } finally {
     updating = false;
     render();
+    const quotes = byId('quotes');
+    const state = current ? 'ready' : 'error';
+    if (quotes.dataset.loadState !== state) {
+      quotes.dataset.loadState = state;
+      quotes.dispatchEvent(new Event('catalog-status'));
+    }
   }
 }
 

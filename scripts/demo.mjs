@@ -45,7 +45,7 @@ export async function startDemo(port = 8770) {
   const server = createPreviewServer({ dataDir, siteDir });
   try {
     await mkdir(siteDir);
-    for (const name of ['style.css', 'app.js', 'catalog-view.mjs']) {
+    for (const name of ['style.css', 'app.js', 'catalog-view.mjs', 'catalog-status.js']) {
       await copyFile(new URL(name, site), join(siteDir, name));
     }
     const template = await readFile(new URL('index.html', site), 'utf8');
