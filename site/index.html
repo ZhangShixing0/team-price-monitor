@@ -28,17 +28,44 @@
       </div>
     </header>
     <!-- review-online:start -->
-    <details id="warranty-review" class="warranty-review">
-      <summary class="review-toggle">
-        <span class="review-heading">五家店的 Plus 质保对照</span>
-        <span class="review-glance" id="review-glance">查看报价与首登质保的区别</span>
-      </summary>
-      <div class="review-body">
-        <p id="review-progress" role="status">正在读取五家店的核对记录…</p>
-        <div id="review-content"></div>
-        <p class="review-source"><a href="./reviews/plus-warranty.json">查看公开核对数据（JSON）</a></p>
+    <section id="warranty-review" class="warranty-review" aria-labelledby="review-heading">
+      <div class="review-head">
+        <h2 id="review-heading">同样写着 Plus，保到哪一步？</h2>
+        <a id="review-all-quotes" href="#filters">全部报价 ↓</a>
       </div>
-    </details>
+      <p class="review-intro">下单后第一次登录失败，和用了几天后订阅失效，是两种不同的质保。</p>
+      <p class="review-check"><strong id="review-date"></strong> <span id="review-status"></span></p>
+      <p id="review-progress" role="status">正在读取核对记录…</p>
+      <div id="review-panel" class="review-work" hidden>
+        <fieldset id="review-choices" class="review-choices" disabled>
+          <legend>按质保范围看报价</legend>
+          <div class="review-choice-list">
+            <label class="review-choice">
+              <input id="review-subscription" name="review-scope" type="radio" value="subscription" aria-label="订阅中途失效也保" aria-controls="review-offers" checked>
+              <span class="review-choice-line"><b>订阅中途失效也保</b><span id="subscription-window"></span></span>
+              <span class="review-choice-price"><strong id="subscription-range"></strong><small>五家当时标价</small></span>
+              <span class="review-note" id="subscription-note"></span>
+            </label>
+            <label class="review-choice">
+              <input id="review-login" name="review-scope" type="radio" value="login" aria-label="只保首登" aria-controls="review-offers">
+              <span class="review-choice-line"><b>只保首登</b><span id="login-window"></span></span>
+              <span class="review-choice-price"><strong id="login-price"></strong><small>一条月卡报价</small></span>
+              <span class="review-note" id="login-note"></span>
+            </label>
+          </div>
+        </fieldset>
+        <section class="review-result" aria-labelledby="review-result-title" aria-live="polite">
+          <div class="review-result-top"><h3 id="review-result-title">同组报价</h3><span id="review-result-date"></span></div>
+          <ul id="review-offers"></ul>
+          <p id="review-foot"></p>
+        </section>
+      </div>
+      <details id="review-basis">
+        <summary>查看核对依据</summary>
+        <div id="review-evidence"></div>
+        <p><a href="./reviews/plus-warranty.json">查看公开核对数据（JSON）</a></p>
+      </details>
+    </section>
     <!-- review-online:end -->
     <form id="filters" role="search" aria-label="筛选报价">
       <div class="plan-toolbar">

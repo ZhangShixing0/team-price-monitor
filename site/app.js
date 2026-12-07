@@ -70,6 +70,7 @@ function restoreFilters() {
 
 function filterUrl() {
   const url = new URL(location.href);
+  if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
     ['stock', explicitStock ? stock.value : ''], ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
@@ -425,4 +426,8 @@ if (!embeddedDemo) {
   setInterval(() => { if (!document.hidden) update(); }, 60000);
 }
 restoreFilters();
-update();
+update().then(() => {
+  const quotes = byId('quotes');
+  quotes.dataset.ready = 'true';
+  quotes.dispatchEvent(new Event('catalog-ready'));
+});

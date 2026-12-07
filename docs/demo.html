@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ndxZFcGyzjKknVnFWY8/qwxcXeBc/L40sqCRkzE0Npo=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-8qX70PY9Wbu4d1mtBACtI6jeyXj9lhwRRyemq/wPOUA='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lBCoghO0Frs5S4Ke+5cYkY1cdJrKDIdNmPtKO5+nKHc=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-8qX70PY9Wbu4d1mtBACtI6jeyXj9lhwRRyemq/wPOUA='; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <title>链动小铺 AI 订阅比价</title>
   <style>:root {
   color-scheme: light;
@@ -395,6 +395,7 @@ function restoreFilters() {
 
 function filterUrl() {
   const url = new URL(location.href);
+  if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
     ['stock', explicitStock ? stock.value : ''], ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
@@ -750,7 +751,11 @@ if (!embeddedDemo) {
   setInterval(() => { if (!document.hidden) update(); }, 60000);
 }
 restoreFilters();
-update();
+update().then(() => {
+  const quotes = byId('quotes');
+  quotes.dataset.ready = 'true';
+  quotes.dispatchEvent(new Event('catalog-ready'));
+});
 </script>
 </head>
 <body>
