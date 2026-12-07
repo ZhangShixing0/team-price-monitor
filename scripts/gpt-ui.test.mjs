@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { normalizeProducts, availablePlans, groupQuotes, groupsOnPage, hasChange } from '../site/catalog-view.mjs';
+import { normalizeProducts, teamMultiplier, availablePlans, groupQuotes, groupsOnPage, hasChange } from '../site/catalog-view.mjs';
 
 test('五店质保核对沿用原商品，差价排除首登商品，受验证阻挡的本轮标价留空', async () => {
   const review = JSON.parse(await readFile(new URL('../site/reviews/plus-warranty.json', import.meta.url), 'utf8'));
@@ -47,6 +47,23 @@ const offer = (id, more = {}) => ({
   specLabel: '代充 · 月付', form: 'topup', comparisonKey: null, ...more
 });
 const group = (items, sort = 'price_asc') => groupQuotes(items, sort, item => item.observedAt);
+
+test('Team 倍率只按商家标题的明确声明分档，隔离否定、混合席位和缺失值', () => {
+  const examples = {
+    '1x': ['长效 1x team gmail邮箱【质保1小时】', 'team普通１Ｘ席位', 'Team × 1', '1倍 Team，不是5x'],
+    non1x: ['10Xteam', 'team5×', '非1x Team', 'Team 10x 不保降智', '不是1×，是 5×', '长效 / 5倍 / Team'],
+    unclear: ['长效标准周限team没有五小时，不是5X', '普通席位 质保1小时', 'team 5X母号代充(1个高级+1个标准席位)',
+      'team business母号 1个5x席位+1标准席位', '1x/5x', '不保证有5×', '无5X', '原5x', '版本 A1X', '图片尺寸 10x20', null]
+  };
+  for (const [expected, titles] of Object.entries(examples)) {
+    for (const title of titles) assert.equal(teamMultiplier({ title }), expected, title);
+  }
+  assert.equal(teamMultiplier(null), 'unclear');
+  const old = offer('old', { title: 'Team5×' });
+  assert.equal(normalizeProducts([old], 1)[0].teamMultiplier, 'non1x');
+  assert.equal(normalizeProducts([old], 2)[0].teamMultiplier, undefined);
+  assert.equal(normalizeProducts([offer('new', {plan:'team', specLabel:'5×'})], 2)[0].teamMultiplier, 'unclear');
+});
 
 test('历史报价读入时纠正日期和限额误写的时长，保留独立声明的期限', () => {
   const legacyDate = offer('date', { title:'19日8:00左右开踢', specLabel:'19天 · 10× · 头车',

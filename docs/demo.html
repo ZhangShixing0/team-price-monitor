@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lBCoghO0Frs5S4Ke+5cYkY1cdJrKDIdNmPtKO5+nKHc=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-8qX70PY9Wbu4d1mtBACtI6jeyXj9lhwRRyemq/wPOUA='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NaWt8LfDh90Oj1FhFNxiRYZdNd5goHmdF4ZIBoqkkNg=' 'sha256-1Ne9otCPCXiN4uFDKmmG3ICIDqDtHDYCyNCGFtEiPgg='; style-src 'sha256-UP59H4SNudlrdrVekF1lgIs1nNxgJ3g4+dhQMrntxJ0='; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <title>链动小铺 AI 订阅比价</title>
   <style>:root {
   color-scheme: light;
@@ -69,6 +69,15 @@ select { padding-right: 7px; font-size: .87rem; }
 .plan-option:hover { background: #f0f6f3; }
 .plan-option[aria-pressed="true"] { color: white; background: var(--green); }
 .filter-hint { color: var(--muted); font-size: .9rem; }
+.catalog-facet { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 18px; padding: 9px 22px; border-bottom: 1px solid var(--soft-rule); }
+.facet-label { color: var(--muted); font-size: .83rem; font-weight: 600; }
+.facet-label time { display: inline-block; margin-left: 4px; font-weight: 400; }
+.facet-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.facet-options button { min-height: 36px; padding: 4px 10px; border-color: transparent; background: transparent; font-size: .85rem; }
+.facet-options button:hover { background: #f0f6f3; }
+.facet-options button[aria-pressed="true"] { border-color: #9cbfb2; background: #e6f2ec; color: var(--green-dark); font-weight: 650; }
+.facet-options button span { font-variant-numeric: tabular-nums; font-size: .8rem; }
+.row-rate { color: var(--green-dark); }
 .search-toolbar { gap: 10px; }
 .search { flex: 1; position: relative; min-width: 0; }
 .search::before, .search::after { content: ''; position: absolute; pointer-events: none; color: #59756a; }
@@ -115,9 +124,13 @@ h2 { font-size: clamp(1.2rem, 2.3vw, 1.57rem); line-height: 1.32; letter-spacing
 .group-header h3 { font-size: .92rem; }
 .group-header > span { font-size: .8rem; color: var(--muted); }
 .quote + .quote, .quote-group + .quote-group { border-top: 1px solid var(--soft-rule); }
-.quote { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: start; gap: 16px; padding: 18px 22px 15px; }
-.quote.with-thumb { grid-template-columns: 56px minmax(0, 1fr) max-content; }
-.thumb { display: block; width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--soft-rule); border-radius: 9px; background: #f7f9f7; }
+.quote { display: grid; grid-template-columns: 56px minmax(0, 1fr) max-content; align-items: start; gap: 16px; padding: 18px 22px 15px; }
+.thumb { position: relative; display: block; width: 56px; height: 56px; overflow: hidden; border: 1px solid var(--soft-rule); border-radius: 9px; background: #f7f9f7; color: #75867c; }
+.thumb > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* A small shopping bag fills the same slot when the merchant image is unavailable. */
+.thumb:empty::before, .thumb:empty::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 1.5px solid currentColor; }
+.thumb:empty::before { top: calc(50% - 11px); width: 10px; height: 6px; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.thumb:empty::after { top: calc(50% - 5px); width: 21px; height: 15px; border-radius: 2px 2px 4px 4px; }
 .quote-body { min-width: 0; }
 .title { font-size: 1rem; font-weight: 630; overflow-wrap: anywhere; line-height: 1.5; }
 .title a { color: #192f29; text-decoration: none; }
@@ -155,6 +168,10 @@ footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: ri
   #plans { gap: 1px; }
   .plan-option { padding: 5px 8px; font-size: .85rem; min-height: 36px; border-radius: 6px; }
   .search-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; padding: 9px 10px; gap: 5px; }
+  .search-toolbar:has(.more-filters[hidden]) { grid-template-columns: minmax(0,1fr) auto; }
+  .catalog-facet { padding: 7px 10px; gap: 2px 8px; }
+  .facet-options { gap: 2px; }
+  .facet-options button { min-height: 38px; padding-inline: 6px; }
   .search input { padding-left: 28px; padding-right: 2px; }
   .search::before { left: 8px; }
   .search::after { left: 18px; }
@@ -166,15 +183,14 @@ footer { margin-top: 22px; color: var(--muted); font-size: .8rem; text-align: ri
   #copy-link { padding: 4px 2px; font-size: .78rem; }
   .column-head { display: none; }
   #rows { border-radius: 11px; }
-  .quote, .quote.with-thumb { grid-template-columns: minmax(0,1fr); gap: 5px 10px; padding: 13px 12px; }
-  .quote.with-thumb { grid-template-columns: 44px minmax(0,1fr); }
+  .quote { grid-template-columns: 44px minmax(0,1fr); gap: 5px 10px; padding: 13px 12px; }
   .thumb { width: 44px; height: 44px; border-radius: 7px; }
   .title { font-size: .94rem; }
   .quote-body:not(:has(.quote-details[open])) .title a { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .quote-summary { margin-top: 0; gap: 2px 9px; font-size: .77rem; }
   .quote-facts { gap: 4px 7px; padding: 9px 8px; }
   .numbers { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; text-align: left; }
-  .with-thumb .numbers { grid-column: 2; }
+  .quote > .numbers { grid-column: 2; }
   .price { font-size: 1.25rem; }
   .inventory { font-size: .74rem; }
   .group-header { padding: 8px 12px; }
@@ -224,6 +240,32 @@ export function titleDuration(title) {
   return { duration: selected ? { value: selected.value, unit: selected.unit, text: selected.text, source: 'title' } : null, claims: result, ambiguous };
 }
 
+export function teamMultiplier(product) {
+  if (typeof product?.title !== 'string') return 'unclear';
+  const title = product.title.normalize('NFKC').toLowerCase();
+  // A parent account may contain seats of different types under one price.
+  const mixedSeats = /(?:高级|[\dx×倍]+\s*席位)\s*[+和与及、/]\s*\d*\s*个?\s*(?:标准|普通)|(?:标准|普通)(?:席位)?\s*[+和与及、/]\s*\d*\s*个?\s*(?:高级|\d+\s*[x×倍])/u;
+  if (mixedSeats.test(title) || /多规格|多种规格|混发|二选一|任选/u.test(title)) return 'unclear';
+
+  const claims = new Set();
+  const excluded = new Set();
+  // Allow adjacent plan names ("team5x", "10xteam") but skip model numbers and dimensions.
+  const pattern = /(?<![\da-z.])(?:team\s*)?(\d+(?:\.\d+)?)\s*(?:[x×](?![\da-z])|[x×](?=team)|倍)|(?<![a-z])team\s*[x×]\s*(\d+(?:\.\d+)?)(?![\da-z.])/gu;
+  for (const match of title.matchAll(pattern)) {
+    const value = Number(match[1] || match[2]);
+    if (value <= 0 || !Number.isFinite(value)) continue;
+    const before = title.slice(0, match.index).trimEnd();
+    if (/(?:原为|原是|原来是|原|对比|相比|不保证|不保障|不保|未注明|未标明)(?:是|有|为)?$/u.test(before)) continue;
+    if (/(?:不是|并非|非|没有|无|不含|不属于|不提供|不支持|not|non[- ]?)$/u.test(before)) excluded.add(value);
+    else claims.add(value);
+  }
+  if (claims.size > 1) return 'unclear';
+  const [value] = claims;
+  if (value === undefined) return excluded.has(1) ? 'non1x' : 'unclear';
+  if (excluded.has(value)) return 'unclear';
+  return value === 1 ? '1x' : 'non1x';
+}
+
 export function normalizeProducts(products, version) {
   const unique = new Map();
   for (const product of products) {
@@ -235,6 +277,7 @@ export function normalizeProducts(products, version) {
     const corrected = specLabel !== storedLabel;
     unique.set(JSON.stringify([product.shopToken, product.goodsKey]), {
       ...product, brand, plan, legacy: version === 1,
+      ...(plan === 'team' ? { teamMultiplier: teamMultiplier(product) } : {}),
       comparisonKey: version === 2 && !corrected && typeof product.comparisonKey === 'string' ? product.comparisonKey || null : null,
       ...(corrected && Array.isArray(product.changes) ? { changes: product.changes.filter(change => change !== 'price_drop') } : {}),
       specLabel
@@ -338,6 +381,12 @@ const sort = byId('sort');
 const change = byId('change');
 const advanced = byId('more-filters');
 const rows = byId('rows');
+const teamRates = byId('team-rates');
+const archiveStock = byId('archive-stock');
+const rateNames = { '1x': '1×', non1x: '非 1×', unclear: '倍率待区分' };
+const archiveDate = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'long', timeZone: 'Asia/Shanghai',
+});
 const changeNames = { restocked: '本轮补货', price_drop: '同规格降价', first_seen: '首次发现' };
 const shopHosts = new Set(['wzyp.cn', 'ldxp.cn', 'www.ldxp.cn', 'pay.ldxp.cn']);
 const imageHosts = new Set(['qn.ldxp.cn', 'www.ldxp.cn', 'wzyp.cn']);
@@ -351,6 +400,7 @@ let pages = 1;
 let updating = false;
 let loadError = '';
 let selectedPlan = '';
+let selectedRate = '';
 let planFilterKey = '';
 let explicitStock = false;
 
@@ -382,6 +432,8 @@ function defaultStock(manifest) {
 function restoreFilters() {
   const parameters = new URLSearchParams(location.search);
   selectedPlan = parameters.get('plan') || '';
+  const rate = parameters.get('rate');
+  selectedRate = selectedPlan === 'team' && Object.hasOwn(rateNames, rate) ? rate : '';
   query.value = (parameters.get('q') || '').slice(0, 150);
   explicitStock = [...stock.options].some(option => option.value === parameters.get('stock'));
   for (const [field, fallback] of [[stock, defaultStock(current?.manifest)], [sort, 'price_asc'], [change, '']]) {
@@ -398,7 +450,8 @@ function filterUrl() {
   if (url.hash !== '#filters' && url.hash !== '#quotes') url.hash = '';
   const wantedBrand = brand.value === 'chatgpt' && !selectedPlan ? '' : brand.value || 'all';
   for (const [key, value] of [['brand', wantedBrand], ['plan', selectedPlan], ['q', query.value.trim()],
-    ['stock', explicitStock ? stock.value : ''], ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
+    ['rate', selectedPlan === 'team' ? selectedRate : ''], ['stock', explicitStock ? stock.value : ''],
+    ['sort', sort.value === 'price_asc' ? '' : sort.value], ['change', change.value]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
@@ -456,18 +509,17 @@ function setPlanOptions(available) {
 
 function quoteRow(product, group, now, openDetails) {
   const item = el('li', 'quote');
+  const thumbnail = el('span', 'thumb');
+  thumbnail.setAttribute('aria-hidden', 'true');
+  item.append(thumbnail);
   const imageUrl = safeUrl(product.imageUrl, imageHosts);
   if (imageUrl) {
-    const img = el('img', 'thumb');
+    const img = el('img');
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => {
-      img.remove();
-      item.classList.remove('with-thumb');
-    }, { once: true });
-    item.classList.add('with-thumb');
-    item.append(img);
+    img.addEventListener('error', () => img.remove(), { once: true });
+    thumbnail.append(img);
     img.src = imageUrl;
   }
   const body = el('div', 'quote-body');
@@ -490,6 +542,7 @@ function quoteRow(product, group, now, openDetails) {
   details.open = openDetails.has(details.dataset.quoteId);
   const summary = el('summary', 'quote-summary meta');
   summary.append(el('span', 'shop-name', product.shopName || product.shopToken));
+  if (product.plan === 'team') summary.append(el('span', 'row-rate', rateNames[product.teamMultiplier]));
   if (product.minQuantity > 1) summary.append(el('span', 'minimum', product.minQuantity + ' 件起购'));
   summary.append(el('span', 'details-trigger', '详情'));
   const facts = el('dl', 'quote-facts');
@@ -603,20 +656,46 @@ function render() {
   });
   const brandMatches = pool.filter(p => !brand.value || p.brand === brand.value);
   setPlanOptions(availablePlans(current.products, brand.value, current.manifest.schemaVersion));
-  const matches = brandMatches.filter(p => !selectedPlan || p.plan === selectedPlan);
+  const planMatches = brandMatches.filter(p => !selectedPlan || p.plan === selectedPlan);
+  teamRates.hidden = selectedPlan !== 'team';
+  if (teamRates.hidden) selectedRate = '';
+  else {
+    const counts = { '': planMatches.length, '1x': 0, non1x: 0, unclear: 0 };
+    for (const product of planMatches) counts[product.teamMultiplier]++;
+    for (const button of teamRates.querySelectorAll('[data-rate]')) {
+      const rate = button.dataset.rate;
+      button.setAttribute('aria-pressed', String(rate === selectedRate));
+      button.querySelector('span').textContent = counts[rate];
+    }
+  }
+  const matches = selectedRate ? planMatches.filter(p => p.teamMultiplier === selectedRate) : planMatches;
   const groups = groupQuotes(matches, sort.value, observation);
   const shops = new Set(matches.map(product => product.shopToken));
   byId('results-title').textContent = selectedPlan ? plans[selectedPlan] + ' 报价' : '全部报价';
   byId('result-count').textContent = matches.length + ' 件商品 · ' + shops.size + ' 家店铺';
-  const advancedCount = Number(stock.value !== defaultStock(current.manifest)) + Number(Boolean(change.value));
+  const archived = current.manifest.source === 'archive';
+  archiveStock.hidden = !archived;
+  byId('stock-field').hidden = archived;
+  advanced.hidden = archived && !current.hasChanges && !change.value;
+  if (archived) {
+    const date = byId('archive-date');
+    date.dateTime = current.manifest.checkedAt;
+    date.textContent = archiveDate.format(new Date(current.manifest.checkedAt));
+    for (const button of archiveStock.querySelectorAll('[data-stock]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.stock === stock.value));
+    }
+  }
+  const advancedCount = Number(!archived && stock.value !== defaultStock(current.manifest)) + Number(Boolean(change.value));
   const badge = byId('filter-count');
   badge.hidden = advancedCount === 0;
   badge.textContent = advancedCount ? String(advancedCount) : '';
   advanced.querySelector('summary').setAttribute('aria-label',
-    advancedCount ? '筛选，已设置 ' + advancedCount + ' 项' : '筛选库存和本轮变化');
-  byId('reset-advanced').hidden = advancedCount === 0;
+    advancedCount ? '筛选，已设置 ' + advancedCount + ' 项' : archived ? '筛选本轮变化' : '筛选库存和本轮变化');
+  const reset = byId('reset-advanced');
+  reset.hidden = advancedCount === 0;
+  reset.textContent = archived ? '清除本轮变化筛选' : '重置这两项';
   const other = byId('other-team');
-  const pending = brand.value === 'chatgpt' && selectedPlan === 'team' ? pool.filter(p => p.brand === 'unknown' && p.plan === 'team').length : 0;
+  const pending = brand.value === 'chatgpt' && selectedPlan === 'team' ? pool.filter(p => p.brand === 'unknown' && p.plan === 'team' && (!selectedRate || p.teamMultiplier === selectedRate)).length : 0;
   other.hidden = pending === 0;
   if (pending) other.textContent = '另有 ' + pending + ' 条 Team 品牌待核 →';
   const checked = byId('checked-at');
@@ -629,7 +708,8 @@ function render() {
   page = Math.min(page, pages);
   rows.replaceChildren(renderQuoteGroups(groupsOnPage(groups, (page - 1) * pageSize, pageSize), now));
   if (change.value) empty.textContent = '符合当前筛选的报价里，没有已核实的「' + changeNames[change.value] + '」记录。';
-  else if (stock.value === 'recent' && current.manifest.source === 'archive') empty.textContent = '这份归档只记录当时的库存。可选择「核验时有货」查看当时可买的商品。';
+  else if (stock.value === 'recent' && archived) empty.textContent = '这份归档只记录当时的库存。请选择「当时有货」或「全部历史报价」。';
+  else if (selectedRate) empty.textContent = '当前条件下没有「' + rateNames[selectedRate] + '」报价。可切换倍率或放宽其他条件。';
   else empty.textContent = '没有符合当前筛选的报价。可切换库存范围或清除关键词。';
   empty.hidden = matches.length > 0;
   byId('pages').hidden = pages <= 1;
@@ -671,7 +751,9 @@ async function update() {
     }
     if (!explicitStock && (!current || current.manifest.source !== manifest.source)) stock.value = defaultStock(manifest);
     if (manifest.source === 'demo') stock.options[0].textContent = '示例有货';
-    current = { manifest, products };
+    const hasChanges = current?.products === products ? current.hasChanges :
+      products.some(p => Object.keys(changeNames).some(event => hasChange(p, event)));
+    current = { manifest, products, hasChanges };
     loadError = '';
   } catch {
     loadError = current ? '最新报价文件暂时无法读取，仍显示上次成功取得的版本。' : '报价文件尚未发布或暂时无法读取。';
@@ -685,6 +767,7 @@ function applyFilters(replace = false) {
   if (!current) return;
   const available = availablePlans(current.products, brand.value, current.manifest.schemaVersion);
   if (!available.includes(selectedPlan)) selectedPlan = '';
+  if (selectedPlan !== 'team') selectedRate = '';
   if (!embeddedDemo) {
     const url = filterUrl();
     if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', url);
@@ -694,6 +777,16 @@ function applyFilters(replace = false) {
   render();
 }
 filters.addEventListener('submit', event => { event.preventDefault(); applyFilters(); });
+for (const button of teamRates.querySelectorAll('[data-rate]')) {
+  button.addEventListener('click', () => { selectedRate = button.dataset.rate; applyFilters(); });
+}
+for (const button of archiveStock.querySelectorAll('[data-stock]')) {
+  button.addEventListener('click', () => {
+    explicitStock = true;
+    stock.value = button.dataset.stock;
+    applyFilters();
+  });
+}
 query.addEventListener('input', () => applyFilters(true));
 for (const select of [stock, sort, change]) select.addEventListener('change', () => {
   if (select === stock) explicitStock = true;
@@ -701,8 +794,10 @@ for (const select of [stock, sort, change]) select.addEventListener('change', ()
 });
 brand.addEventListener('change', () => { selectedPlan = ''; applyFilters(); });
 byId('reset-advanced').addEventListener('click', () => {
-  explicitStock = false;
-  stock.value = defaultStock(current?.manifest);
+  if (current?.manifest.source !== 'archive') {
+    explicitStock = false;
+    stock.value = defaultStock(current?.manifest);
+  }
   change.value = '';
   applyFilters();
   advanced.open = false;
@@ -781,6 +876,22 @@ update().then(() => {
         </label>
         <fieldset class="plans"><legend>套餐</legend><div id="plans" role="group" aria-label="套餐筛选"></div></fieldset>
       </div>
+      <div id="team-rates" class="catalog-facet" role="group" aria-labelledby="rate-label" hidden>
+        <span id="rate-label" class="facet-label">Team 倍率</span>
+        <div class="facet-options">
+          <button type="button" data-rate="">全部 <span></span></button>
+          <button type="button" data-rate="1x">1× <span></span></button>
+          <button type="button" data-rate="non1x">非 1× <span></span></button>
+          <button type="button" data-rate="unclear">倍率待区分 <span></span></button>
+        </div>
+      </div>
+      <div id="archive-stock" class="catalog-facet" role="group" aria-labelledby="archive-stock-label" hidden>
+        <span id="archive-stock-label" class="facet-label">历史库存 <time id="archive-date"></time></span>
+        <div class="facet-options">
+          <button type="button" data-stock="all">全部历史报价</button>
+          <button type="button" data-stock="observed">当时有货</button>
+        </div>
+      </div>
       <div class="search-toolbar">
         <label class="search"><span class="field-label">搜索</span>
           <input type="search" id="query" placeholder="搜商品或店铺" maxlength="150" autocomplete="off">
@@ -796,7 +907,7 @@ update().then(() => {
           <summary>筛选<span id="filter-count" class="filter-count" hidden></span></summary>
           <div class="filter-panel">
             <p class="filter-help">不同规格分别排序。商品详情里可以核对期限、起购量和核验时间。</p>
-            <label>库存
+            <label id="stock-field">库存
               <select id="stock">
                 <option value="recent">近两小时核验有货</option>
                 <option value="observed">核验时有货</option>
