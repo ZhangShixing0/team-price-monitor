@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createDemoSnapshot } from './demo.mjs';
+import { demoTemplate } from './demo-template.mjs';
 
 const site = new URL('../site/', import.meta.url);
 const destination = new URL('../docs/demo.html', import.meta.url);
@@ -29,7 +30,7 @@ export async function buildStandaloneDemo() {
   const data = JSON.stringify(createDemoSnapshot('2020-01-01T00:00:00.000Z')).replace(/</g, '\\u003c');
   const policy = "default-src 'none'; script-src" + hash(script) + hash(data) +
     '; style-src' + hash(style) + "; base-uri 'none'; form-action 'none'; connect-src 'none'";
-  let html = replaceOnce(template, /<meta http-equiv="Content-Security-Policy" content="[^"]*">/,
+  let html = replaceOnce(demoTemplate(template), /<meta http-equiv="Content-Security-Policy" content="[^"]*">/,
     '<meta http-equiv="Content-Security-Policy" content="' + policy + '">');
   html = replaceOnce(html, /<link rel="stylesheet" href="\.\/style\.css">/, '<style>' + style + '</style>');
   html = replaceOnce(html, /<script src="\.\/app\.js" type="module"><\/script>/,

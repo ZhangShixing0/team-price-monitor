@@ -24,6 +24,9 @@ test('离线入口可从临时示例目录提供真实页面、索引及内容�
   t.after(() => demo.close());
   const page = await (await fetch(demo.url)).text();
   assert.match(page, /AI 订阅比价/u);
+  assert.doesNotMatch(page, /warranty-review|reviews\/plus-warranty|review-online:/u);
+  assert.equal((await fetch(new URL('reviews/plus-warranty.json', demo.url))).status, 404);
+  assert.equal((await fetch(new URL('app.js', demo.url))).status, 200);
   const manifest = await (await fetch(new URL('data/manifest.json', demo.url))).json();
   const snapshot = await (await fetch(new URL('data/' + manifest.snapshot, demo.url))).text();
   assert.equal(manifest.sha256, createHash('sha256').update(snapshot).digest('hex'));

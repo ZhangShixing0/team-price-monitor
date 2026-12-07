@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createPreviewServer } from './preview.mjs';
+import { demoTemplate } from './demo-template.mjs';
 
 // Invented prices and shop identities. These rows never enter the collector.
 const samples = [
@@ -39,8 +40,16 @@ export async function startDemo(port = 8770) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('端口范围为 0 到 65535。');
   const { manifest, snapshot } = createDemoSnapshot();
   const dataDir = await mkdtemp(join(tmpdir(), 'ai-price-demo-'));
-  const server = createPreviewServer({ dataDir });
+  const site = new URL('../site/', import.meta.url);
+  const siteDir = join(dataDir, 'viewer');
+  const server = createPreviewServer({ dataDir, siteDir });
   try {
+    await mkdir(siteDir);
+    for (const name of ['style.css', 'app.js', 'catalog-view.mjs']) {
+      await copyFile(new URL(name, site), join(siteDir, name));
+    }
+    const template = await readFile(new URL('index.html', site), 'utf8');
+    await writeFile(join(siteDir, 'index.html'), demoTemplate(template));
     await mkdir(join(dataDir, 'snapshots'));
     await writeFile(join(dataDir, manifest.snapshot), JSON.stringify(snapshot));
     await writeFile(join(dataDir, 'manifest.json'), JSON.stringify(manifest));

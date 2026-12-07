@@ -6,7 +6,7 @@
 
 <p><strong>下次买 ChatGPT Plus、Pro 或 Team，先把链动小铺多家商户的同规格报价从低到高排一遍，看看便宜的那家还有没有货。</strong></p>
 
-<p><strong><a href="https://zhangshixing0.github.io/team-price-monitor/">打开比价页</a></strong> · <a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=team">只看 Team</a> · <a href="docs/chatgpt-plans.md">查看历史统计</a> · <a href="docs/operations.md">自建比价页</a></p>
+<p><strong><a href="https://zhangshixing0.github.io/team-price-monitor/">打开比价页</a></strong> · <a href="https://zhangshixing0.github.io/team-price-monitor/#warranty-review">五店价格与质保对照</a> · <a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=team">只看 Team</a> · <a href="docs/chatgpt-plans.md">查看历史统计</a> · <a href="docs/operations.md">自建比价页</a></p>
 
 <p><a href="package.json"><img src="docs/badges/version.svg" alt="软件包版本 0.1.0"></a> <a href="docs/operations.md"><img src="docs/badges/runtime.svg" alt="自建运行环境 Node.js 22.13 或更高版本"></a></p>
 
@@ -20,7 +20,7 @@
 
 **同一个标题，三家店各卖多少钱？** 2026 年 11 月 18 日，域名邮箱 Plus 成品号在 AI小铺标价 **¥26.80**，Ai源 **¥26.95**，AI账号乐园 **¥27.60**。三家采集时均有货，支持单件购买。三份商品说明也相同，都写明可登录网页，质保范围是下单后一小时内的首次登录，订阅时长未注明。
 
-**同样是带账单、保订阅 30 天的 Plus 成品号，五家店相差 ¥28。** 同一天，五家店都在卖「【质保30天】OpenAI plus 官充成品号 带账单」。五份商品说明逐字相同，都把下单后 30 天内订阅中途失效写进质保范围。采集时五家店均显示有货，都可以只买一件。
+**11 月 18 日，五家店对同一款 Plus 成品号的标价相差 ¥28。** 当天五份商品说明逐字相同，都列明带账单，且下单后 30 天内订阅中途失效属于质保范围。五家当时均有货，支持单件购买。这里的 30 天指商家承诺的质保期；订阅本身到哪天结束，要另看商品条款。
 
 | 链动小铺商户 | 11 月 18 日标价 |
 | --- | ---: |
@@ -30,7 +30,7 @@
 | AI 速达数字店 | ¥105.00 |
 | 远程技术服务站【诚招代理】 | ¥105.00 |
 
-[打开五家店的这组报价，逐条查看原店商品](https://zhangshixing0.github.io/team-price-monitor/?plan=plus&q=%E5%AE%98%E5%85%85%E6%88%90%E5%93%81%E5%8F%B7%20%E5%B8%A6%E8%B4%A6%E5%8D%95)
+[查看本轮复核、各店价差和首登质保的区别](https://zhangshixing0.github.io/team-price-monitor/#warranty-review) · [公开核对数据（JSON）](site/reviews/plus-warranty.json)
 
 如果你要买**明确写着月卡的成品号**，AI账号乐园当时有一件标价 **¥34.50**，商品说明只保下单后半小时内首登。如果想**给自己的账号充值**，煎饼果子Oliver 当时有一条菲律宾区 Plus 代充标价 **¥73.80**，标题写明带账单、质保一个月。[¥34.50 成品号月卡](https://wzyp.cn/item/2qtl1f) · [¥73.80 菲律宾区代充](https://wzyp.cn/item/iqidc2)
 

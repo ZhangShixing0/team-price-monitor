@@ -1,6 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { normalizeProducts, availablePlans, groupQuotes, groupsOnPage, hasChange } from '../site/catalog-view.mjs';
+
+test('五店质保核对沿用原商品，差价排除首登商品，受验证阻挡的本轮标价留空', async () => {
+  const review = JSON.parse(await readFile(new URL('../site/reviews/plus-warranty.json', import.meta.url), 'utf8'));
+  const { history, contrast } = review;
+  const snapshotName = new URL(history.snapshotUrl).pathname.split('/').pop();
+  assert.match(snapshotName, /^[a-f0-9]{64}\.json$/);
+  const archive = JSON.parse(await readFile(new URL('../public-archive/snapshots/' + snapshotName, import.meta.url), 'utf8'));
+  const byUrl = new Map(archive.products.map(row => [row.itemUrl, row]));
+  const itemUrls = history.offers.map(row => row.sourceUrl);
+  assert.equal(itemUrls.length, 5);
+  assert.equal(new Set(itemUrls).size, 5);
+  assert.deepEqual(review.offers.map(row => row.sourceUrl).sort(), [...itemUrls].sort());
+  assert.equal(contrast.sourceUrl, history.contrast.sourceUrl);
+  assert.ok(!itemUrls.includes(contrast.sourceUrl));
+  for (const row of [...history.offers, history.contrast]) {
+    const original = byUrl.get(row.sourceUrl);
+    assert.ok(original, row.sourceUrl);
+    assert.equal(original.goodsKey, new URL(row.sourceUrl).pathname.split('/').pop());
+    assert.equal(row.shop, original.shopName);
+    assert.equal(row.observedAt, original.observedAt);
+    assert.equal(row.priceFen, Math.round(original.price * 100));
+  }
+  assert.ok(history.offers.every(row => row.warrantyScope === 'subscription_interruption' && row.warrantyDays === 30));
+  assert.equal(history.contrast.warrantyScope, 'first_login_only');
+  assert.equal(history.contrast.firstLoginMinutes, 30);
+  const prices = history.offers.map(row => row.priceFen);
+  assert.deepEqual([Math.min(...prices), Math.max(...prices)], [history.minPriceFen, history.maxPriceFen]);
+  assert.equal(history.maxPriceFen - history.minPriceFen, 2800);
+  assert.equal(history.spreadFen, 2800);
+  assert.equal(history.contrast.priceFen, 3450);
+  for (const row of [...review.offers, contrast]) {
+    if (row.sourceStatus === 'human_verification_required') {
+      assert.equal(row.priceFen, null);
+      assert.equal(row.warranty, null);
+      assert.equal(row.comparison, 'unverified');
+    }
+  }
+});
 
 const offer = (id, more = {}) => ({
   shopToken: 'store', goodsKey: id, shopName: '商家', title: id,

@@ -26,7 +26,11 @@ if (snapshot.schemaVersion !== 2 || snapshot.checkedAt !== manifest.checkedAt ||
   throw new Error('公开归档的商品数或核验时间不一致。');
 }
 await mkdir(new URL('data/snapshots/', output), { recursive: true });
-for (const name of ['index.html', 'style.css', 'app.js', 'catalog-view.mjs']) {
+await mkdir(new URL('reviews/', output), { recursive: true });
+for (const name of [
+  'index.html', 'style.css', 'app.js', 'catalog-view.mjs',
+  'warranty-review.css', 'warranty-review.js', 'reviews/plus-warranty.json'
+]) {
   await copyFile(new URL('site/' + name, root), new URL(name, output));
 }
 await writeFile(new URL('data/' + manifest.snapshot, output), data);
