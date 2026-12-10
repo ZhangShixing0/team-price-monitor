@@ -4,13 +4,13 @@
   <rect width="1080" height="454" rx="16" fill="#113F39"/>
   <g font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
     <text x="54" y="96" fill="#FBF4DE" font-size="58" font-weight="700">买 Plus 前，先比价</text>
-    <text x="58" y="170" fill="#C4D8C7" font-size="34" font-weight="500">首登质保成品号 · 三店最低</text>
+    <text x="58" y="170" fill="#C4D8C7" font-size="34" font-weight="500">成品号 · 首登质保 · 时长未注明</text>
     <g fill="#FFC47D" font-family="'Segoe UI', Arial, sans-serif">
       <text x="52" y="309" font-size="83" font-weight="500">¥</text>
       <text x="107" y="322" font-size="158" font-weight="700" letter-spacing="-8">26.80</text>
     </g>
-    <path d="M58 359H537" fill="none" stroke="#5C8072" stroke-width="2"/>
-    <text x="56" y="406" fill="#F2EFDA" font-size="32">商品标题未注明订阅时长</text>
+    <rect x="56" y="351" width="476" height="70" rx="13" fill="#FFC47D"/>
+    <text x="294" y="398" text-anchor="middle" fill="#113F39" font-size="36" font-weight="700">打开在线比价网站 →</text>
 
     <g transform="rotate(2.2 809 228)">
       <path d="M603 42H1018V397L1007 405L996 397L985 405L974 397L963 405L952 397L941 405L930 397L919 405L908 397L897 405L886 397L875 405L864 397L853 405L842 397L831 405L820 397L809 405L798 397L787 405L776 397L765 405L754 397L743 405L732 397L721 405L710 397L699 405L688 397L677 405L666 397L655 405L644 397L633 405L622 397L611 405L603 399Z" fill="#0B322E" transform="translate(6 8)"/>

@@ -2,11 +2,15 @@
 
 <h1>链动小铺 AI 订阅比价</h1>
 
-<img src="docs/media/hero.svg" width="760" alt="2026 年 11 月 18 日，三家店同标题的 Plus 成品号标价 ¥26.80、¥26.95 和 ¥27.60。商品标题写明首登质保，未注明订阅时长。">
+<p><strong><a href="https://zhangshixing0.github.io/team-price-monitor/">立即打开在线比价网站 ↗</a></strong></p>
+
+<p><a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=plus">查 Plus</a> · <a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=pro">查 Pro</a> · <a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=team">查 Team</a></p>
+
+<a href="https://zhangshixing0.github.io/team-price-monitor/"><img src="docs/media/hero.svg" width="760" alt="点击打开比价网站。2026 年 11 月 18 日，三家店同标题的 Plus 成品号标价 ¥26.80、¥26.95 和 ¥27.60，订阅时长未注明。"></a>
 
 <p><strong>下次买 ChatGPT Plus、Pro 或 Team，先把链动小铺多家商户的同规格报价从低到高排一遍，看看便宜的那家还有没有货。</strong></p>
 
-<p><strong><a href="https://zhangshixing0.github.io/team-price-monitor/">打开比价页</a></strong> · <a href="https://zhangshixing0.github.io/team-price-monitor/#warranty-review">五店价格与质保对照</a> · <a href="https://zhangshixing0.github.io/team-price-monitor/?brand=chatgpt&amp;plan=team">只看 Team</a> · <a href="docs/chatgpt-plans.md">查看历史统计</a> · <a href="docs/operations.md">自建比价页</a></p>
+<p><a href="https://zhangshixing0.github.io/team-price-monitor/#warranty-review">五店价格与质保对照</a> · <a href="docs/chatgpt-plans.md">查看历史统计</a> · <a href="docs/operations.md">自建比价页</a></p>
 
 <p><a href="package.json"><img src="docs/badges/version.svg" alt="软件包版本 0.1.0"></a> <a href="docs/operations.md"><img src="docs/badges/runtime.svg" alt="自建运行环境 Node.js 22.13 或更高版本"></a></p>
 
